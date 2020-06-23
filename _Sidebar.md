@@ -1,5 +1,4 @@
-# [[0장] 객체지향 쉽게 이해하기]
-(https://github.com/zeroshift01/zeroshift01/wiki/%EA%B0%9D%EC%B2%B4%EC%A7%80%ED%96%A5-%EC%89%BD%EA%B2%8C-%EC%9D%B4%ED%95%B4%ED%95%98%EA%B8%B0)
+# [[0장] 객체지향 쉽게 이해하기](https://github.com/zeroshift01/zeroshift01/wiki/%EA%B0%9D%EC%B2%B4%EC%A7%80%ED%96%A5-%EC%89%BD%EA%B2%8C-%EC%9D%B4%ED%95%B4%ED%95%98%EA%B8%B0)
 
 # [[1장] 객체, 설계](https://github.com/zeroshift01/zeroshift01/wiki/%EB%A7%88%ED%81%AC%EB%8B%A4%EC%9A%B4%EC%83%98%ED%94%8C)
 
