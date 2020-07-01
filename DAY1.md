@@ -17,7 +17,7 @@
 
 # SubController :  BoardC.java
 - MVC 패턴에서 Controller 역할을 하는 클래스 입니다. 서블릿을 구현하지 않아도 웹 프로그램의 요청을 처리할 수 있습니다. MasterController 구분하기 위해 SubController 로 이야기 하겠습니다.
-- 요청을 처리후 호출할 view 를 리턴합니다.
+- 요청을 처리후 응답할 view 를 리턴합니다.
 
 # MasterController 와 SubController 연결
 - http://localhost:11119/waf/BoardC  의 url 과 함께 데이터를 WAS 에 전송합니다. 사용자가 전송한 데이터는 HttpServletRequest (이후 request 로 이야기합니다.) 로 캡슐화 되고 web.xml 에 기록된것 처럼 MasterController 를 찾아 service 메소드를 실행합니다.
