@@ -1,7 +1,20 @@
-![](https://postfiles.pstatic.net/MjAyMDA3MDFfMTY3/MDAxNTkzNjA3Njg2ODM5._9NoPR1QgAWk0hRUuL24hWBjBBoSPilwg-T0Fj9-jykg.unNtBhTYggPmHiPOJrtPULvm36OCdv-qoj1I_ML86SUg.PNG.skmpro/image.png?type=w966)
-
+![](https://postfiles.pstatic.net/MjAyMDA3MDFfMTQz/MDAxNTkzNjA3ODM4MTM0.ZtL4IJiyYkH_NJRt7fWWgzySMi3ymwfrVwxy43zU8PAg.Xekm8arGf2HelFUnvI9-Y3kwSkarfBMlIfI8IgZ16S4g.PNG.skmpro/image.png?type=w966)
 # MasterController.java
 ```java
+/**
+ * @author seuk
+ *
+ */
+public class MasterController extends HttpServlet {
+
+	/**
+	 * 
+	 */
+	private static final long serialVersionUID = 1L;
+
+	@Override
+	protected void service(HttpServletRequest request, HttpServletResponse response)
+			throws ServletException, IOException {
 
 ```
 
@@ -14,14 +27,103 @@
 
 
 # web.xml
+```java
+<?xml version="1.0" encoding="UTF-8"?>
+
+<web-app>
+
+	<servlet>
+		<servlet-name>waf</servlet-name>
+		<servlet-class>com.oop.step01.MasterController
+		</servlet-class>
+	</servlet>
+
+	<servlet-mapping>
+		<servlet-name>waf</servlet-name>
+		<url-pattern>/waf/*</url-pattern>
+	</servlet-mapping>
+
+
+</web-app>
+```
 - 서블릿으로 사용될 MasterController 기록합니다.
 - http://localhost:11119/waf/BoardC  가 요청된다면 waf 는 MasterController 을 호출하고 이후 문자열인 /listContents 를 MasterController 에 전달하는 형태로 동작하도록 구성합니다.
 
 # SubController :  BoardC.java
+```java
+/**
+ * @author seuk
+ *
+ */
+public class BoardC {
+
+	/**
+	 * @param request
+	 * @return
+	 */
+	public String listContents(HttpServletRequest request) {
+
+		return "/board/listContents.jsp";
+	}
+
+	/**
+	 * @param request
+	 * @return
+	 */
+	public String loadContent(HttpServletRequest request) {
+
+		return "/board/loadContent.jsp";
+	}
+
+	/**
+	 * @param request
+	 * @return
+	 */
+	public String saveContent(HttpServletRequest request) {
+
+		return "/board/saveContent.jsp";
+	}
+
+}
+
+```
 - MVC 패턴에서 Controller 역할을 하는 클래스 입니다. 서블릿을 구현하지 않아도 웹 프로그램의 요청을 처리할 수 있습니다. MasterController 구분하기 위해 SubController 로 이야기 하겠습니다.
 - 요청을 처리후 응답할 view 를 리턴합니다.
 
 # MasterController 와 SubController 연결
+```java
+@Override
+	protected void service(HttpServletRequest request, HttpServletResponse response)
+			throws ServletException, IOException {
+
+		String pathInfo = request.getPathInfo().substring(1);
+		String mode = request.getParameter("mode");
+		String jsp = "error.jsp";
+
+		if ("BoardC".equals(pathInfo)) {
+
+			BoardC boardC = new BoardC();
+
+			if ("listContents".equals(mode)) {
+
+				jsp = boardC.listContents(request);
+
+			} else if ("loadContent".equals(mode)) {
+
+				jsp = boardC.loadContent(request);
+
+			} else if ("saveContent".equals(mode)) {
+
+				jsp = boardC.saveContent(request);
+
+			}
+		}
+
+		RequestDispatcher dispatcher = request.getRequestDispatcher(jsp);
+		dispatcher.forward(request, response);
+
+	}
+```
 - http://localhost:11119/waf/BoardC  의 url 과 함께 데이터를 WAS 에 전송합니다. 사용자가 전송한 데이터는 HttpServletRequest (이후 request 로 이야기합니다.) 로 캡슐화 되고 web.xml 에 기록된것 처럼 MasterController 를 찾아 service 메소드를 실행합니다.
 - 사용자의 데이터는 캡슐화 되었습니다. 쉽게 이야기 하면 복잡한 데이터 구조를 이해하지 않아도 필요한 데이터를 꺼내올 수 있다는 의미입니다. 캡슐화된 request를 활용해 getPathInfo() 로 /listContents 를 가져오고 getParameter("mode") 로 mode 의 값을 가져옵니다.
 - MasterController 와 SubController 연결할 준비는 끝났습니다. pathInfo 로 SubController를 찾고 mode 로 SubController의 메소드를 호출하면 됩니다.
