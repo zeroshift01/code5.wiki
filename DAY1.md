@@ -1,4 +1,5 @@
-![](https://postfiles.pstatic.net/MjAyMDA3MDFfMTQz/MDAxNTkzNjA3ODM4MTM0.ZtL4IJiyYkH_NJRt7fWWgzySMi3ymwfrVwxy43zU8PAg.Xekm8arGf2HelFUnvI9-Y3kwSkarfBMlIfI8IgZ16S4g.PNG.skmpro/image.png?type=w966)
+![프레임워크 개발을 시작했습니다. 시작은 절반이고 동작까지 합니다.]
+(https://postfiles.pstatic.net/MjAyMDA3MDFfMTQz/MDAxNTkzNjA3ODM4MTM0.ZtL4IJiyYkH_NJRt7fWWgzySMi3ymwfrVwxy43zU8PAg.Xekm8arGf2HelFUnvI9-Y3kwSkarfBMlIfI8IgZ16S4g.PNG.skmpro/image.png?type=w966)
 - 통합개발도구는 이클립스, WAS 는 톰캣을 사용합니다.
 - 서블릿 라이브러리는 톰캣의 servlet-api.jar 를 사용하고 프로젝트에 추가했습니다.
  
@@ -131,6 +132,9 @@ protected void service(HttpServletRequest request, HttpServletResponse response)
 - 사용자의 데이터는 캡슐화 되었습니다. 쉽게 이야기 하면 복잡한 데이터 구조를 이해하지 않아도 필요한 데이터를 꺼내올 수 있다는 의미입니다. 캡슐화된 request를 활용해 getPathInfo() 로 /listContents 를 가져오고 getParameter("mode") 로 mode 의 값을 가져옵니다.
 - MasterController 와 SubController 연결할 준비는 끝났습니다. pathInfo 로 SubController를 찾고 mode 로 SubController의 메소드를 호출하면 됩니다.
 - SubController 의 수행 결과는 View 의 정보입니다. jsp 를 지정하고 jsp 로 forward 한 후 요청의 처리는 종료됩니다.
+
+![사용자의 요청을 디버그로 확인했습니다. pathInfo 의 값은 "BoardC" 인것을 확인할 수 있습니다.](https://postfiles.pstatic.net/MjAyMDA3MDFfMjY5/MDAxNTkzNjA4ODI4NDQ5.tbtc5OiYhqTx3sNSHfI0eoaW5td4jHlXcd9cYabQN98g.E263_YfAivtiTsREMxAQxlKVggFZ0NjtTTnN5wjn2rEg.PNG.skmpro/SE-24c7f22c-0812-4951-9653-b8a3db8cccc5.png?type=w966)
+
 
 # DAY1 마무리
 - 프레임워크의 정의는 다양하지만 제가 가장 좋아하는 정의는 "절반만 만들어진 동작하는 소프트웨어" 입니다. DAY1을 통해 프레임워크 개발을 시작했고 동작까지 되는걸 확인했습니다. 비록 프레임워크라고 보이는 클래스는 MasterController 하나밖에 없지만 MasterController 를 중심으로 프레임워크는 개발됩니다. 이 글은 프레임워크의 결과가 아닌 과정을 동작하는 코드로 알아가도록 구성됩니다. 멈추지 말고 차근 차근 프레임워크의 개발 과정을 읽어주세요.
