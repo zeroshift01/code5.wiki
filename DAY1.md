@@ -93,36 +93,36 @@ public class BoardC {
 # MasterController 와 SubController 연결
 ```java
 @Override
-	protected void service(HttpServletRequest request, HttpServletResponse response)
-			throws ServletException, IOException {
+protected void service(HttpServletRequest request, HttpServletResponse response)
+		throws ServletException, IOException {
 
-		String pathInfo = request.getPathInfo().substring(1);
-		String mode = request.getParameter("mode");
-		String jsp = "error.jsp";
+	String pathInfo = request.getPathInfo().substring(1);
+	String mode = request.getParameter("mode");
+	String jsp = "error.jsp";
 
-		if ("BoardC".equals(pathInfo)) {
+	if ("BoardC".equals(pathInfo)) {
 
-			BoardC boardC = new BoardC();
+		BoardC boardC = new BoardC();
 
-			if ("listContents".equals(mode)) {
+		if ("listContents".equals(mode)) {
 
-				jsp = boardC.listContents(request);
+			jsp = boardC.listContents(request);
 
-			} else if ("loadContent".equals(mode)) {
+		} else if ("loadContent".equals(mode)) {
 
-				jsp = boardC.loadContent(request);
+			jsp = boardC.loadContent(request);
 
-			} else if ("saveContent".equals(mode)) {
+		} else if ("saveContent".equals(mode)) {
 
-				jsp = boardC.saveContent(request);
+			jsp = boardC.saveContent(request);
 
-			}
 		}
-
-		RequestDispatcher dispatcher = request.getRequestDispatcher(jsp);
-		dispatcher.forward(request, response);
-
 	}
+
+	RequestDispatcher dispatcher = request.getRequestDispatcher(jsp);
+	dispatcher.forward(request, response);
+
+}
 ```
 - http://localhost:11119/waf/BoardC  의 url 과 함께 데이터를 WAS 에 전송합니다. 사용자가 전송한 데이터는 HttpServletRequest (이후 request 로 이야기합니다.) 로 캡슐화 되고 web.xml 에 기록된것 처럼 MasterController 를 찾아 service 메소드를 실행합니다.
 - 사용자의 데이터는 캡슐화 되었습니다. 쉽게 이야기 하면 복잡한 데이터 구조를 이해하지 않아도 필요한 데이터를 꺼내올 수 있다는 의미입니다. 캡슐화된 request를 활용해 getPathInfo() 로 /listContents 를 가져오고 getParameter("mode") 로 mode 의 값을 가져옵니다.
