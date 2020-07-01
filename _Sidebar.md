@@ -1,31 +1,3 @@
-# [[0장] 용어풀이](https://github.com/zeroshift01/zeroshift01/wiki/%EC%9A%A9%EC%96%B4%EC%A7%91)
+# [용어풀이](https://github.com/zeroshift01/zeroshift01/wiki/%EC%9A%A9%EC%96%B4%EC%A7%91)
 
-# [[1장] 서론](https://github.com/zeroshift01/zeroshift01/wiki/%EB%A7%88%ED%81%AC%EB%8B%A4%EC%9A%B4%EC%83%98%ED%94%8C)
-
-# [2장] 객체지향 프로그래밍
-
-# [3장] 역할, 책임, 협력
-
-# [4장] 설계 품질과 트레이드오프
-
-# [5장] 책임 할당하기
-
-# [6장] 메시지와 인터페이스
-
-# [7장] 객체 분해
-
-# [8장] 의존성 관리하기
-
-# [9장] 유연한 설계
-
-# [10장] 상속과 코드 재사용
-
-# [11장] 합성과 유연한 설계
-
-# [12장] 다형성
-
-# [13장] 서브클래싱과 서브타이핑
-
-# [14장] 일관성 있는 협력
-
-# [15장] 디자인 패턴과 프레임워크
+# [DAY1](https://github.com/zeroshift01/zeroshift01/wiki/%EB%A7%88%ED%81%AC%EB%8B%A4%EC%9A%B4%EC%83%98%ED%94%8C)
