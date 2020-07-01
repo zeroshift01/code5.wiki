@@ -1,7 +1,26 @@
 # MasterController.java
+```java
+
+```
+
 - 먼저 마스터 컨트롤러를 만듭니다.
 - MasterController는 HttpServlet 를 상속받아 서블릿을 구현한 클래스로 WAS가 실행될때 객체로 생성 WAS 가 종료 될때까지 요청을 처리합니다.
 - HttpServlet 는 추상화 클래스로 서블릿 동작에 필요한 기능은 이미 구현되어 있습니다. 하지만 업무 구현을 위한 service 메소드를 오버라이드 합니다.
 - WAS 는 구동될때 web.xml 에 기록되어 있는 서블릿을 생성합니다. 따라서 MasterController 를 web.xml 에 등록합니다.
 - 서블릿은 웹 환경에서 클라이언트가 전송한 데이터를 처리하고 응답하기 위한 Servlet 클래스의 구현 규칙을 지킨 클래스 입니다. 쉽게 이야기하면 WAS 에서 사용자의 요청을 처리하는 java 프로그램입니다.
 - HttpServlet 를 상속받은 서블릿은 적을 수록 좋습니다. WAS 가 구동할때 서블릿을 생성하는 비용이 크고 WAS 가 종료시 사용한 서블릿을 마무리하는데 시간이 소요되기 때문입니다. 또한 서블릿 오류시 WAS 의 장애로 발전될 가능성이 있어 서블릿 수는 최대한 최소로 관리되어야 합니다.
+
+
+# web.xml
+- 서블릿으로 사용될 MasterController 기록합니다.
+- http://localhost:11119/waf/BoardC  가 요청된다면 waf 는 MasterController 을 호출하고 이후 문자열인 /listContents 를 MasterController 에 전달하는 형태로 동작하도록 구성합니다.
+
+# SubController :  BoardC.java
+- MVC 패턴에서 Controller 역할을 하는 클래스 입니다. 서블릿을 구현하지 않아도 웹 프로그램의 요청을 처리할 수 있습니다. MasterController 구분하기 위해 SubController 로 이야기 하겠습니다.
+- 요청을 처리후 호출할 view 를 리턴합니다.
+
+# MasterController 와 SubController 연결
+- http://localhost:11119/waf/BoardC  의 url 과 함께 데이터를 WAS 에 전송합니다. 사용자가 전송한 데이터는 HttpServletRequest (이후 request 로 이야기합니다.) 로 캡슐화 되고 web.xml 에 기록된것 처럼 MasterController 를 찾아 service 메소드를 실행합니다.
+- 사용자의 데이터는 캡슐화 되었습니다. 쉽게 이야기 하면 복잡한 데이터 구조를 이해하지 않아도 필요한 데이터를 꺼내올 수 있다는 의미입니다. 캡슐화된 request를 활용해 getPathInfo() 로 /listContents 를 가져오고 getParameter("mode") 로 mode 의 값을 가져옵니다.
+- MasterController 와 SubController 연결할 준비는 끝났습니다. pathInfo 로 SubController를 찾고 mode 로 SubController의 메소드를 호출하면 됩니다.
+- SubController 의 수행 결과는 View 의 정보입니다. jsp 를 지정하고 jsp 로 forward 한 후 요청의 처리는 종료됩니다.
