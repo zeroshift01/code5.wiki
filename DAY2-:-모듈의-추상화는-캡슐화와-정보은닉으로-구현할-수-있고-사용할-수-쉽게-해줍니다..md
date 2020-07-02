@@ -30,7 +30,7 @@ public class BoardC {
 - 웹기반 업무를 구현하다 보면 반복되는 행동이 많습니다. listContents 를 구현하는 것도 비슷합니다. listContents  를 구현하고 브라우져를 열어서 listContents 를 실행하고 결과를 확인하고 수정하는걸 반복합니다.
 - MVC 아키텍처 패턴의 장점은 콘트롤러와 뷰를 분리할 수 있다는 것입니다. 분리가 가능하다는 것은 뷰를 확인하기 위한 브라우져를 사용하지 않아도 컨트롤러를 개발할 수 있다는 의미입니다. 따라서 MVC 의 장점을 살려 listContents 만 실행할 수 있는 프로그램을 만들겠습니다.
 
-#BoardC_test.java
+#BoardC_test.java : 실행할 수 없는 테스트 코드
 ```java
 public class BoardC_test {
 
@@ -98,13 +98,13 @@ public abstract class Box implements Serializable {
 - 추상화는 복잡한 대상을 이해할 수 있는 방법을 제공해줍니다. 그리고 쉽게 사용할수 있게 해줍니다. HttpServletRequest 는 복잡하지만 이 클래스를 추상화한 Box 를 만들었습니다.
 - Box 는 단순합니다. 값을 설정하고 값을 가져오는 메소드 3개만 선언합니다.
 
-# Box.java
+# BoxHttp.java
 ```java
 /**
  * @author seuk
  *
  */
-public class BoxHttp_step01 extends Box_step01 {
+public class BoxHttp extends Box {
 	
 	/**
 	 * 
@@ -171,37 +171,39 @@ public class BoxLocal extends Box {
 	/**
 	 * 
 	 */
-	public BoxLocal() {
+	public BoxLocal_step01() {
+
 	}
 
 	/**
 	 * @param key
 	 * @return
 	 */
-	String getParameter(String key) {
+	public String getParameter(String key) {
 		return (String) hm.get(key);
 	}
 
 	/**
 	 *
 	 */
-	void setAttribute(String key, Object obj) {
+	public void setAttribute(String key, Object obj) {
 		hm.put(key, obj);
 	}
 
 	/**
 	 *
 	 */
-	Object getAttribute(String key) {
+	public Object getAttribute(String key) {
 		return hm.get(key);
 	}
 
 }
+
 ```
 - BoxHttp 는 HttpServletRequest 구현체가 필요합니다. WAS를 실행하고 브라우져에서 서비스 요청을 해야지 BoxHttp 를 사용할 수 있다는 의미입니다.
 - BoxLocal 은 HttpServletRequest 기능을 대신할 HashMap 을 사용합니다. HashMap 는 컬랙션 객체로 객체를 입력하고 꺼내오는데 사용됩니다. BoxLocal 은 HashMap  기능을 사용해 Box 에서 구현하라고 설정한 3개의 메소드를 완성합니다.
 
-#BoardC_test.java
+#BoardC_test.java  : 실행할 수 있는 테스트 코드
 ```java
 /**
  * @author seuk
@@ -406,3 +408,6 @@ Object getAttribute(String key) {
 ```
 - HttpServletRequest String 을 가져오는 메소드는 2가지가 있습니다. 브라우져에서 전달한 값을 가져오는 getParameter 와 비즈니스로직에서 설정한 값을 가져오는 getAttribute 가 있습니다. HttpServletRequest 를 가지고 프로그램을 하다보면 getParameter 와 getAttribute 값중 어느걸 사용해야 할지 햇갈리는 경우가 있습니다. 로직이 복잡해질 수록 확인이 여럽고 오류의 원인이 되기도 합니다. 
 - BoxHttp.getAttribute 는 getParameter 와 getAttribute 가 동시에 있는 문제를 해결합니다. 가장 먼저 getAttribute 에 객체를 가져오고 없으면 getParameter 에 있는 String 객체를 가져옵니다. getAttribute 를 먼저 한 이유는 사용자가 넘겨준 데이터보다 비즈니스로직에서 결정한 데이터를 우선한다는 의미입니다.
+
+#DAY2 
+Box 를 사용하는 개발자는 구현한 비즈니스로직을 WAS 또는 테스트코드에 상관없이 실행할 수 있습니다. 웹서비스를 위해 구현한 비즈니스로직을 배치프로그램등에 그대로 호출해 사용할 수도 있습니다. 이처럼 추상화는 복잡한 기능을 단순하게 사용할 수 있는 방법을 제공해줍니다.
