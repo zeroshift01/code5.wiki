@@ -93,7 +93,61 @@ public abstract class Box implements Serializable {
 	 * @return
 	 */
 	public abstract String getParameter(String key);
+}
+```
+- 추상화는 복잡한 대상을 이해할 수 있는 방법을 제공해줍니다. 그리고 쉽게 사용할수 있게 해줍니다. HttpServletRequest 는 복잡하지만 이 클래스를 추상화한 Box 를 만들었습니다.
+- Box 는 단순합니다. 값을 설정하고 값을 가져오는 메소드 3개만 선언합니다.
+
+# Box.java
+```java
+/**
+ * @author seuk
+ *
+ */
+public class BoxHttp_step01 extends Box_step01 {
+	
+	/**
+	 * 
+	 */
+	private static final long serialVersionUID = 1L;
+	
+	/**
+	 * 
+	 */
+	private HttpServletRequest request = null;
+
+	/**
+	 * @param request
+	 */
+	public BoxHttp_step01(HttpServletRequest request) {
+		request = this.request;
+	}
+
+	/**
+	 * @param key
+	 * @return
+	 */
+	public String getParameter(String key) {
+		return request.getParameter(key);
+	}
+
+	/**
+	 *
+	 */
+	public void setAttribute(String key, Object obj) {
+		request.setAttribute(key, obj);
+	}
+
+	/**
+	 *
+	 */
+	public Object getAttribute(String key) {
+		return request.getAttribute(key);
+	}
 
 }
 ```
-- 추상화는 복잡한 대상을 쉽게 이해할 수 있는 능력을 가진다고 했습니다. 
+- 추상화 클래스인 Box 를 구현한 BoxHttp 를 만들었습니다. BoxHttp는 HttpServletRequest를 맴버객체로 가지고 있습니다. Box 에서 추상화한 기능을 구현하기 위해 HttpServletRequest 의 기능을 사용합니다.
+- A 에서 B 의 기능을 사용한다는 것을 "A 는 B를 위임한다." 라고 표현합니다. BoxHttp 는 HttpServletRequest 기능을 사용하고 있고 BoxHttp 는 HttpServletRequest 를 위임합니다.
+
+# BoxLocal.java
