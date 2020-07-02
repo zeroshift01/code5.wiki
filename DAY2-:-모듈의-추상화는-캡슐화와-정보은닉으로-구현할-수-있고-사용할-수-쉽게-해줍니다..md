@@ -151,3 +151,53 @@ public class BoxHttp_step01 extends Box_step01 {
 - A 에서 B 의 기능을 사용한다는 것을 "A 는 B를 위임한다." 라고 표현합니다. BoxHttp 는 HttpServletRequest 기능을 사용하고 있고 BoxHttp 는 HttpServletRequest 를 위임합니다.
 
 # BoxLocal.java
+```java
+/**
+ * @author seuk
+ *
+ */
+public class BoxLocal extends Box {
+
+	/**
+	 * 
+	 */
+	private static final long serialVersionUID = 1L;
+
+	/**
+	 * 
+	 */
+	private HashMap<String, Object> hm = new HashMap<String, Object>();
+
+	/**
+	 * 
+	 */
+	public BoxLocal() {
+	}
+
+	/**
+	 * @param key
+	 * @return
+	 */
+	String getParameter(String key) {
+		return (String) hm.get(key);
+	}
+
+	/**
+	 *
+	 */
+	void setAttribute(String key, Object obj) {
+		hm.put(key, obj);
+	}
+
+	/**
+	 *
+	 */
+	Object getAttribute(String key) {
+		return hm.get(key);
+	}
+
+}
+```
+- BoxHttp 는 HttpServletRequest 구현체가 필요합니다. WAS를 실행하고 브라우져에서 서비스 요청을 해야지 BoxHttp 를 사용할 수 있다는 의미입니다.
+- BoxLocal 은 HttpServletRequest 기능을 대신할 HashMap 을 사용합니다. HashMap 는 컬랙션 객체로 객체를 입력하고 꺼내오는데 사용됩니다. BoxLocal 은 HashMap  기능을 사용해 Box 에서 구현하라고 설정한 3개의 메소드를 완성합니다.
+
