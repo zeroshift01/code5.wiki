@@ -201,3 +201,208 @@ public class BoxLocal extends Box {
 - BoxHttp 는 HttpServletRequest 구현체가 필요합니다. WAS를 실행하고 브라우져에서 서비스 요청을 해야지 BoxHttp 를 사용할 수 있다는 의미입니다.
 - BoxLocal 은 HttpServletRequest 기능을 대신할 HashMap 을 사용합니다. HashMap 는 컬랙션 객체로 객체를 입력하고 꺼내오는데 사용됩니다. BoxLocal 은 HashMap  기능을 사용해 Box 에서 구현하라고 설정한 3개의 메소드를 완성합니다.
 
+#BoardC_test.java
+```java
+/**
+ * @author seuk
+ *
+ */
+public class BoardC_test {
+
+	/**
+	 * @param args
+	 */
+	public static void main(String[] args) {
+
+		BoardC boardC = new BoardC();
+		Box box = new BoxLocal();
+		box.put("pageNo", "1");
+
+		boardC.listContents(box);
+
+	}
+
+}
+```
+- HttpServletRequest 를 추상화한 Box 를 사용한 테스트 코드입니다. main 함수를 실핼할때 WAS 를 구동하지 않기 때문에 BoxHttp 가 아닌 BoxLocal 을 생성했습니다. 사용자가 입력한 pageNo 를 설정하고 listContents 메소드를 호출해 기능을 확인합니다.
+- WAS 를 가동하지 않아도 브라우져를 열지 않아도 데이터를 입력하지 않아도 테스트는 반복해서 할 수 있습니다.
+
+#BoardC.java
+```java
+/**
+ * @author seuk
+ *
+ */
+public class BoardC {
+
+	/**
+	 * @param request
+	 * @return
+	 */
+	public String listContents(Box box) {
+
+		String pageNo = box.s("pageNo");
+
+		BoardD dao = new BoardD();
+		List<Map<String, String>> listContents = dao.listContents(pageNo);
+		box.put("listContents", listContents);
+
+		return "/board/listContents.jsp";
+	}
+
+}
+```
+- 비즈니스로직이 있는 listContents 입니다. 파라메터를 Box 로 교체했고 box.s 를 이용 pageNo를 가져왔습니다. (box.s 메소드는 이후에 설명합니다.)
+
+#MasterController.java
+```java
+/**
+ * @author seuk
+ *
+ */
+public class MasterController extends HttpServlet {
+
+	/**
+	 * 
+	 */
+	private static final long serialVersionUID = 1L;
+
+	@Override
+	protected void service(HttpServletRequest request, HttpServletResponse response)
+			throws ServletException, IOException {
+
+		String pathInfo = request.getPathInfo().substring(1);
+		String mode = request.getParameter("mode");
+		String jsp = "error.jsp";
+
+		Box box = new BoxHttp(request);
+
+		if ("BoardC".equals(pathInfo)) {
+
+			BoardC boardC = new BoardC();
+
+			if ("listContents".equals(mode)) {
+
+				jsp = boardC.listContents(box);
+
+			} else if ("loadContent".equals(mode)) {
+
+				// jsp = boardC.loadContent(request);
+
+			} else if ("saveContent".equals(mode)) {
+
+				// jsp = boardC.saveContent(request);
+
+			}
+		}
+
+		RequestDispatcher dispatcher = request.getRequestDispatcher(jsp);
+		dispatcher.forward(request, response);
+
+	}
+
+}
+```
+- BoxLocal 으로 비즈니스로직이 잘 수행된것을 확인했으니 WAS 환경에서도 잘 되도록 수정합니다.
+- MasterController.service 메소드에서 BoxHttp 객체를 생성합니다. 생성한 객체는 Box 로 추상화 하고 서브콘트롤러에 사용할 수 있도록 전달해줍니다.
+- Box 를 추상화 하고 BoxHttp, BoxLocal 를 구현 WAS 의 유무에 상관 없이 서브콘트롤러를 실행할 수 있게 되었습니다.
+- 그리고 HttpServletRequest 의 복잡한 기능중 필요한것만 사용할 수 있게 프레임워크에서 관리됩니다. 개발자는 HttpServletRequest 를 신경쓰지 않고 비즈니스로직에만 집중할 수 있게 되었습니다.
+
+# Box.java : 개션된 String 관리
+```
+/**
+ * @author seuk
+ *
+ */
+public abstract class Box implements Serializable {
+
+	/**
+	 * 
+	 */
+	private static final long serialVersionUID = 1L;
+
+	/**
+	 * @param key
+	 * @param object
+	 */
+	abstract void setAttribute(String key, Object object);
+
+	/**
+	 * @param key
+	 * @return
+	 */
+	abstract Object getAttribute(String key);
+
+	/**
+	 * @param key
+	 * @return
+	 */
+	public String getString(String key) {
+
+		Object s = getAttribute(key);
+
+		if (s == null) {
+			return "";
+		}
+
+		if (!(s instanceof String)) {
+			return "";
+
+		}
+
+		return (String) s;
+	}
+
+	/**
+	 * @param key
+	 * @param obj
+	 */
+	public void put(String key, Object obj) {
+		setAttribute(key, obj);
+	}
+
+	/**
+	 * @param key
+	 * @return
+	 */
+	public Object get(String key) {
+		return getAttribute(key);
+	}
+
+	/**
+	 * @param key
+	 * @return
+	 */
+	public String s(String key) {
+		return getString(key);
+	}
+}
+```
+- 추상화 클래스인 Box 를 개선합니다. 개발을 하다 쓸때없이 String 의 null 을 null 로 관리할건지 아니면 빈문자열로 취급할건지에 대한 고민입니다. 사실 정답은 없습니다. null 은 컴퓨터환경에서 의미 있는 형태이고 빈문자열은 사람이 이해하는 형태의 데이터입니다. 여기서는 String 이 null 일 경우 빈 문자열로 취급하기로 합니다.
+- 대부분 개발자는 컬랙션유틸에 익숙해져 있고 비즈니스 로직을 구현할때 익숙한 메소드를 사용할 수 있게 구성합니다. 따라서 put, get 메소드와 문자열을 위한 getString 메소드를 Box에 구현합니다.
+- getString 은 꺼내오려는 String 값이 null 이거나 String객체가 아닐때 빈문자열을 전달합니다. Box 를 사용하는 개발자는 업무에 필요한 문자열의 null 처리 여부를 고민하지 않아도 됩니다.
+- HttpServletRequest 느낌이 나는 setAttribute, getAttribute 메소드는 외부에 감추기 위해 디폴트 접근선언을 합니다. 디폴트 접근선언은 다른 패키지(디렉토리)에 있는 객체에만 접근을 허용합니다. 따라서. 비즈니스로직이 구현되어 있는 다른 패키지에서는 setAttribute, getAttribute 를 사용할 수 없습니다.
+
+# BoxHttp.java : getAttribute 와 getParameter 를 하나로 합침
+```java
+/**
+ *
+ */
+Object getAttribute(String key) {
+
+	Object obj = request.getAttribute(key);
+	if (obj != null) {
+		return obj;
+	}
+
+	String s = request.getParameter(key);
+	if (s != null) {
+		return s;
+	}
+
+	String[] ss = request.getParameterValues(key);
+	return ss;
+}
+```
+- HttpServletRequest String 을 가져오는 메소드는 2가지가 있습니다. 브라우져에서 전달한 값을 가져오는 getParameter 와 비즈니스로직에서 설정한 값을 가져오는 getAttribute 가 있습니다. HttpServletRequest 를 가지고 프로그램을 하다보면 getParameter 와 getAttribute 값중 어느걸 사용해야 할지 햇갈리는 경우가 있습니다. 로직이 복잡해질 수록 확인이 여럽고 오류의 원인이 되기도 합니다. 
+- BoxHttp.getAttribute 는 getParameter 와 getAttribute 가 동시에 있는 문제를 해결합니다. 가장 먼저 getAttribute 에 객체를 가져오고 없으면 getParameter 에 있는 String 객체를 가져옵니다. getAttribute 를 먼저 한 이유는 사용자가 넘겨준 데이터보다 비즈니스로직에서 결정한 데이터를 우선한다는 의미입니다.
