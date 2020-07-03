@@ -107,8 +107,10 @@ public class MasterController extends HttpServlet {
 
 ```
 - MasterController 의 형태를 리펙토링 했습니다. 먼저 execSubController 메소드를 만들어 서브콘트롤러의 실행과정을 이동시켰습니다. 그리고 DAO 역할을 하는 MasterControllerD.java 를 만들어 서브컨트롤러 정보를 가져오도록 하였습니다.
+- 하드코딩으로 되어있는 서브콘트롤러 실행과정을 동적로딩 방식으로 변경했습니다. 객체지향의 가장 큰 장점인 실행시점에 객체가 결정됨을 코드로 구현했습니다.
 - Box.setThread(box); 쓰레드 로컬을 사용한 AOP 구현의 핵심입니다. 생성된 Box 는 setThread 메소드를 통해 쓰레드 실행동안 공유됩니다.
 - Box.removeThread(); 사용자의 요청을 처리한 쓰레드는 종료되지 않고 다른 요청을 받기위해 재사용됩니다. 따라서. service 가 종료시 removeThread 를 호출해 쓰레드의 전역객체로 저장된 Box 를 제거합니다. 또한 finally 에 위치시켜 Exception 발생하더라도 removeThread 를 실행하도록 합니다.
+- SuppressWarnings 는 컴파일 시점의 경고표시를 제거하기 위해 사용했습니다. 코드는 오류가 없어야 하고 경고표시도 제거해야 합니다.
 
 # BoardC.java
 ```java
