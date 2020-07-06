@@ -1,8 +1,28 @@
-String 클래스는 java 로 개발을 쉽게 할수 있게 한 대표 클래스중 하나입니다. new 생성자가 아니더라도 사람이 이해하기 쉬운 "(쌍따옴표) 기호를 사용할수 있어 비즈니스로직에 필수인 데이터의 관리를 String 으로 쉽게 구현할 수 있게 해줍니다.
+```
+String s2 = new String("abcd");
+String s1 = "abcd";
+```
+String 클래스는 java 로 개발을 쉽게 할수 있게 한 대표 클래스중 하나입니다. new 생성자가 아니더라도 사람이 이해하기 쉬운 "(쌍따옴표) 기호를 사용할 수 있어 비즈니스로직에 필수인 데이터를 String 으로 쉽게 취급해 사용할 수 있게 해줍니다.
 
-또한 실행시점 String은 객체입니다. 그리고 한번 생성된 String 객체의 내부 데이터는 변경할 수 없습니다. immutable(불변의)성질을 가지고 있기 때문에 String Pool 이라는 메모리 영역에 생성된 String 을 저장하고 똑같은 String 이 필요할때 객체를 생성하는게 아닌 String Pool 에서 재사용합니다.
+```
+String s1 = "abcd";
+String s2 = "abcd";
 
-따라서 비즈니스로직에 필요한 데이터는 가능한 String 으로 관리하는게 좋습니다. 이메일, 전화번호, 카드번호등의 특별한 도메인은 java 에서 제공하는 기본데이터형으로 표현하기 어려운 데이터는 모두 String 으로 표현하면 좋습니다.
+// s2 는 s1 에서 생성된 String 객체를 재사용합니다.
+// true 		
+System.out.println(s1.hashCode()==s2.hashCode());
+```
+실행시점 String은 객체입니다. 그리고 한번 생성된 String 객체의 내부 데이터는 변경할 수 없는 immutable(불변의)성질을 가지고 있습니다. 그래서 String Pool 이라는 메모리 영역에 String 을 저장하고 똑같은 형태의 String 이 필요할 때 재사용합니다.
+
+```
+int i = 1234;
+
+String s = "" + i;
+
+i = Integer.parseInt(s);
+```
+String 은 기본데이터 형이나 특정 도메인의 형식으로 변환할때 유용합니다. String 에서 int, long 로 변환이 쉽고 반대의 경우도 + 연산자를 통해 쉽게 변환할 수 있습니다.
+
 
 ```
 /**
