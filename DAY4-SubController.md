@@ -138,3 +138,61 @@ SubController 의 start, end 를 호출하는 코드는 SubController 를 상속
 [1] SubController 를 생성하고 SubController 로 추상화 합니다.  BoardC.java, InformationC.java 는 SubController 를 상속받았기 때문에 추상화가 가능합니다. 
 [2] start() 메소드를 호출합니다. BoardC.java 또는 InformationC.java 클래스에서 start 를 오버라이딩했으면 오버라이딩 한 코드가 실행됩니다.
 [3] BoardC.java 또는 InformationC.java  의 메소드가 실행 후 end 메소드를 호출합니다. start 와 같이 오버라이딩 되어 있는 코드가 실행됩니다.
+
+```
+/**
+ * @author seuk
+ *
+ */
+public class BoardC extends SubController {
+
+	/**
+	 * @return
+	 */
+	public void start() {
+		Box box = Box.getThread();
+		box.put("NAME", "BoardC");
+	}
+
+	/**
+	 * @param request
+	 * @return
+	 */
+	public String listContents() {
+
+		// listContents 구현
+
+		return "/biz/board/listContents.jsp";
+	}
+
+
+/**
+ * @author seuk
+ *
+ */
+public class InformationC extends SubController {
+
+	/**
+	 * @return
+	 */
+	protected void start() {
+		Box box = Box.getThread();
+		box.put("NAME", "InformationC");
+	}
+
+	/**
+	 * @param request
+	 * @return
+	 */
+	public String infoListContents() {
+
+		// infoListContents 구현
+
+		return "/biz/board/listContents.jsp";
+	}
+```
+각각의 서브콘트롤러를 리펙토링한 결과입니다. 기존 start 메소드 접근범위를 private 에서 protected 로 변경하고 listContents, infoListContents 메소드의 start 호출 부분이 없어졌습니다. 이후 구현되는 다른 SubController에도 동일한 패턴으로 개발하라는 약속이 될 수 있습니다.
+
+
+# 결론
+추상화는 유사한 코드의 중복을 제거하고 이후 추가되는 코드에 재사용 될 수 있는 기회를 제공해줍니다. 더욱 명시적으로 호출하는것이 아닌 필요시점에 사용할 수 있게 해줍니다.
