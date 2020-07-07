@@ -1,12 +1,153 @@
 이번장에서는 DBMS 사용을 위한 Transaction 코드를 구현합니다. 트랜잭션은 한번에 수행되어야 할 연속적인 연산을 의미하는데  DML 인 SQL 을 개발하고 JDBC 라이브러리를 사용 Transaction 을 실행합니다.
 
+![출처 : http://itwiki.kr/w/%ED%8A%B8%EB%9E%9C%EC%9E%AD%EC%85%98](http://itwiki.kr/images/1/1e/%ED%8A%B8%EB%9E%9C%EC%9E%AD%EC%85%98_%EC%83%81%ED%83%9C%EC%A0%84%EC%9D%B4%EB%8F%84.png)
 
 Transaction 은 그림처럼 5개의 상태로 구분하지만 JDBC 를 사용 프로그램 할때는 [1] Connection 객체 생성 [2] Connection 객체를 이용 SQL 실행 [3] Connection 객체 의 commit or rollback  3단계로 줄일 수 있습니다.
 
+```
+package com.code5.fw.db;
+
+import java.sql.Connection;
+
+/**
+ * @author seuk
+ *
+ */
+public abstract class Transaction {
+
+	/**
+	 * @return
+	 */
+	protected abstract Connection getConnection() throws Exception;
+
+	/**
+	 * 
+	 */
+	public void commit() {
+		try {
+			getConnection().commit();
+		} catch (Exception ex) {
+			// Exception 발생을 로그로 기록할 예정
+		}
+	}
+
+	/**
+	 * 
+	 */
+	public void rollback() {
+		try {
+			getConnection().rollback();
+		} catch (Exception ex) {
+			// Exception 발생을 로그로 기록할 예정
+		}
+	}
+
+	/**
+	 * @return
+	 */
+	public static Transaction getTransaction() {
+		return getTransaction("com.code5.fw.db.Transaction_MYSQL_JDBC");
+	}
+
+	/**
+	 * @return
+	 */
+	public static Transaction getTransaction(String DB_CLASS_NAME) {
+
+		if ("com.code5.fw.db.Transaction_MYSQL_JDBC".equals(DB_CLASS_NAME)) {
+			return new Transaction_MYSQL_JDBC();
+		}
+
+		if ("com.code5.fw.db.Transaction_MYSQL_POOL".equals(DB_CLASS_NAME)) {
+			return new Transaction_MYSQL_POOL();
+		}
+
+		throw new RuntimeException();
+	}
+}
+
+```
 
 먼저 Transaction 을 3단계로 줄였으니 Connection 을 생성하는 getConnection 메소드만 추상화 하고 commit, rollback 을 수행하는 메소드는 구현합니다.  DBMS 종류나 Connection 유형이 변하더라도 getConnection 에서만 변경되는 코드를 구현하면 됩니다. 
 
+```java
+package com.code5.fw.db;
 
+import java.sql.Connection;
+import java.sql.Driver;
+import java.util.Properties;
+
+/**
+ * @author seuk
+ *
+ */
+public class Transaction_MYSQL_JDBC extends Transaction {
+
+	/**
+	 * 
+	 */
+	private Connection conn = null;
+
+	/**
+	 *
+	 */
+	protected Connection getConnection() throws Exception {
+
+		if (this.conn != null) {
+			return this.conn;
+		}
+
+		// 실무에서는 아이디/패스워드/url 을 코드에서 알아 볼수 없도록 처리합니다.
+		Properties properties = new Properties();
+		properties.put("user", "DB이름");
+		properties.put("password", "패스워드");
+		properties.put("url", "DBURL");
+
+		Driver driver = (Driver) Class.forName("oracal.jdbc.driver.OracleDriver").getConstructor().newInstance();
+		this.conn = driver.connect(properties.getProperty("url"), properties);
+
+		return this.conn;
+
+	}
+
+}
+```
+```java
+package com.code5.fw.db;
+
+import java.sql.Connection;
+import java.sql.Driver;
+
+/**
+ * @author seuk
+ *
+ */
+public class Transaction_MYSQL_POOL extends Transaction {
+
+	/**
+	 * 
+	 */
+	private Connection conn = null;
+
+	/**
+	 *
+	 */
+	protected Connection getConnection() throws Exception {
+
+		if (this.conn != null) {
+			return this.conn;
+		}
+
+		Driver driver = (Driver) Class.forName("tomct.jdbc.pool.Driver").getConstructor().newInstance();
+		this.conn = driver.connect("jdbc:tomcat:pool:DB이름", null);
+
+		return this.conn;
+
+	}
+
+}
+
+```
 DAY5 부터는 DBMS 를 사용합니다. DBMS 는 오라클, MySql, 몽고DB 등 어느걸 사용해도 무방합니다. DBMS 솔류션은 다르더라도 JDBC 드라이버라는 인터페이스를 통해 일관되게 사용할 수 있기 때문입니다. 따라서  필자는 MySql 을 사용합니다. 가지고 계신 DBMS 에 맞게 getConnection 을 재구현 하세요.
 
 
@@ -15,13 +156,113 @@ DBMS 는 MySQL 를 사용하기로 결정했지만 다른 문제가 있습니다
 
 따라서 Transaction 을 상속받고 getConnection 을 구현한 클래스 Transaction_MYSQL_JDBC, Transaction_MYSQL_POOL 2개를 만듭니다.  Transaction_MYSQL_POOL 는 WAS 에서 사용될 객체이고 Transaction_MYSQL_JDBC 는 테스트 모듈이나 독립적인 프로그램에서 사용될 Transaction 객체입니다.
 
+```java
+package com.code5.fw.web;
+
+import com.code5.fw.db.Transaction;
+
+/**
+ * @author seuk
+ *
+ */
+public class TransactionContext {
+
+	/**
+	 * 
+	 */
+	private static ThreadLocal<Transaction> TL = new ThreadLocal<Transaction>();
+
+	/**
+	 * @return
+	 */
+	public static Transaction getThread() {
+		Transaction transaction = TL.get();
+		if (transaction != null) {
+			return transaction;
+		}
+
+		transaction = Transaction.getTransaction();
+
+		setThread(transaction);
+		return transaction;
+	}
+
+	/**
+	 * @param transaction
+	 */
+	static void setThread(Transaction transaction) {
+		TL.set(transaction);
+	}
+
+	/**
+	 * 
+	 */
+	static void removeThread() {
+		TL.remove();
+	}
+
+}
+
+```
 
 Transaction 을 추상화 하고 Transaction 을 구현한 클래스를 만들었으니 비즈니스로직에 사용할 수 있도록 구현하겠습니다. AOP 개념을 적용 Transaction 을 횡단관점으로 적용하겠습니다.
 
-
 TransactionContext 는 개발자가 Transaction 에 신경쓰지 않아도 비즈니스로직을 쉽게 구현할 수 있게 해주는 클래스입니다. Transaction 의 생성 Transaction 사용 그리고 commit 과 rollback 의 실행등을 ThreadLocal 을 이용 개발자에게 자동으로 제공됩니다.
 
+```java
+/**
+ * @author seuk
+ *
+ */
+public class MasterController extends HttpServlet {
 
+	@Override
+	protected void service(HttpServletRequest request, HttpServletResponse response)
+			throws ServletException, IOException {
+
+		Box box = new BoxHttp(request);
+		Box.setThread(box);
+
+		Transaction transaction = Transaction.getTransaction("com.code5.fw.db.Transaction_MYSQL_POOL");
+		TransactionContext.setThread(transaction);
+
+		try {
+
+			String pathInfo = request.getPathInfo().substring(1);
+
+			box.put("pathInfo", pathInfo);
+
+			MasterControllerD dao = new MasterControllerD();
+
+			Box subController = dao.getSubController();
+			String CLASS_NAME = subController.s("CLASS_NAME");
+			String METHOD_NAME = subController.s("METHOD_NAME");
+
+			String JSP_KEY = execSubController(CLASS_NAME, METHOD_NAME);
+
+			Box jspByKey = dao.getJspByKey(JSP_KEY);
+			String JSP_URL = jspByKey.s("JSP_URL");
+
+			RequestDispatcher dispatcher = request.getRequestDispatcher(JSP_URL);
+			dispatcher.forward(request, response);
+
+		} catch (Exception ex) {
+
+			transaction.rollback();
+
+			throw new ServletException(ex);
+
+		} finally {
+
+			transaction.commit();
+
+			Box.removeThread();
+			TransactionContext.getThread();
+		}
+
+	}
+
+```
 Box 를 구현한 패턴과 같이 TransactionContext 클래스를 MasterController 에 적용합니다. MasterController 는 WAS 실행을 해야지만 수행할 수 있는 프로그램이고 WAS 는 Connection  POOL  을 사용하기 때문에 TransactionContext 이 제공하는 Transaction 은 Transaction_MYSQL_POOL 을 사용한다고 지정합니다.
 
 
