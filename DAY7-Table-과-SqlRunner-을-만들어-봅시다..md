@@ -1,0 +1,602 @@
+```java
+/**
+ * @author seuk
+ */
+public class Comm001D {
+
+	/**
+	 * @param pageNo
+	 * @return
+	 * 
+	 *         리스트 조회
+	 */
+	List<Map<String, String>> comm00101() {
+
+		Box box = Box.getThread();
+		String pageNo = box.s("pageNo");
+
+		Map<String, String> hm = new HashMap<String, String>();
+		List<Map<String, String>> list = new ArrayList<Map<String, String>>();
+
+		list.add(hm);
+
+		return list;
+	}
+```
+- Comm001D.comm00101 는 게시물의 리스트를 보여주기 위해 SQL 을 수행후 결과를 컬랙션 객체로 가공 반환합니다. SQL 을 사용 조회한 데이터는 테이블 형태이고 테이블형태로 구성하기 위해 컬랙션 객체인 Map 과 List 를 사용했습니다.
+- 컬랙션 객체는 동적으로 생성되는 객체를 관리하기에 좋지만 구현하고 사용하는 코드는 복잡합니다. 또한 컬랙션 객체에 숨어 있는 null 때문에 오류가 발생하기도 하고 무었보다 컬랙션 자체의 성능 문제도 무시하지는 못합니다.
+- 또한 의외로 발생되는 문제는 컬랙션 객체에 과도한 객체가 입력되 발생되는 메모리 부족문제입니다. 메모리 부족문제는 시스템장애로 발전하게 되지만 컬랙션 객체의 제한기능이 거의 없어 수정이 어렵습니다.
+
+```Table
+package com.code5.fw.data;
+
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Iterator;
+
+import com.code5.fw.web.Box;
+import com.code5.fw.web.BoxLocal;
+
+/**
+ * @author seuk
+ * 
+ *
+ */
+public class Table {
+
+	/**
+	 * 
+	 */
+	private static int MAX_RECODE_COUNT = 10000;
+
+	/**
+	 * 
+	 */
+	boolean isNextRecode = false;
+
+	/**
+	 * @return
+	 */
+	public static int MAX_RECODE_COUNT() {
+		return MAX_RECODE_COUNT;
+	}
+
+	/**
+	 * 
+	 */
+	private ArrayList<String[]> recodes = new ArrayList<String[]>();
+
+	/**
+	 * 
+	 */
+	private HashMap<String, BigDecimal> colNameMap = new HashMap<String, BigDecimal>();;
+
+	/**
+	 * 추가데이터를 관리하는 컬랙션 객체
+	 */
+	private HashMap<String, String> addDatas = null;
+
+	/**
+	 * @param colNames
+	 */
+	public Table(String[] colNames) {
+
+		if (colNames == null) {
+			throw new RuntimeException();
+		}
+
+		for (int i = 0; i < colNames.length; i++) {
+			this.colNameMap.put(colNames[i], new BigDecimal(i));
+		}
+	}
+
+	/**
+	 * 
+	 */
+	public Table() {
+	}
+
+	/**
+	 * @param data
+	 * @return
+	 */
+	public boolean addRecode(String[] recode) {
+
+		if (recodes.size() + 1 > MAX_RECODE_COUNT) {
+			this.isNextRecode = true;
+			return false;
+		}
+
+		if (recode == null) {
+			throw new RuntimeException();
+		}
+
+		if (colNameMap.size() != recode.length) {
+			throw new RuntimeException();
+		}
+
+		recodes.add(recode);
+		return true;
+
+	}
+
+	/**
+	 * 
+	 */
+	public boolean addRecode() {
+
+		if (recodes.size() + 1 > MAX_RECODE_COUNT) {
+			this.isNextRecode = true;
+			return false;
+		}
+
+		String[] data = new String[colNameMap.size()];
+		recodes.add(data);
+
+		return true;
+
+	}
+
+	/**
+	 * @param colName
+	 */
+	public void addCol(String colName) {
+
+		if (colNameMap.containsKey(colName)) {
+			return;
+		}
+
+		BigDecimal colPoint = new BigDecimal(colNameMap.size());
+		colNameMap.put(colName, colPoint);
+	}
+
+	/**
+	 * @return
+	 */
+	public int length() {
+		return recodes.size();
+	}
+
+	/**
+	 * @param colName
+	 * @param row
+	 * @return
+	 */
+	public String s(String colName, int row) {
+
+		BigDecimal colB = colNameMap.get(colName);
+		if (colB == null) {
+			throw new RuntimeException();
+		}
+
+		int colPosion = colB.intValue();
+
+		String[] recode = recodes.get(row);
+		if (recode == null) {
+			throw new RuntimeException();
+		}
+
+		if (recode.length == 0) {
+			return "";
+		}
+
+		if (recode.length - 1 < colPosion) {
+
+			if (addDatas == null) {
+				return "";
+			}
+
+			String key = colPosion + "_" + row;
+			String thisData = addDatas.get(key);
+			if (thisData == null) {
+				return "";
+			}
+			return thisData;
+		}
+
+		String thisData = recode[colPosion];
+		if (thisData == null) {
+			return "";
+		}
+		return thisData;
+
+	}
+
+	/**
+	 * @param colName
+	 * @param row
+	 * @return
+	 */
+	public String getData(String colName, int row) {
+		return s(colName, row);
+	}
+
+	/**
+	 * @param colName
+	 * @param row
+	 * @param data
+	 */
+	public void setData(String colName, int row, String data) {
+
+		BigDecimal colB = colNameMap.get(colName);
+		if (colB == null) {
+			throw new RuntimeException();
+		}
+
+		int colPosion = colB.intValue();
+
+		if (recodes.size() <= row) {
+			throw new RuntimeException();
+		}
+
+		String[] recode = recodes.get(row);
+		if (recode == null) {
+			throw new RuntimeException();
+		}
+
+		if (recode.length - 1 < colPosion) {
+
+			if (addDatas == null) {
+				addDatas = new HashMap<String, String>();
+			}
+
+			String key = colPosion + "_" + row;
+			addDatas.put(key, data);
+
+			return;
+		}
+
+		recode[colPosion] = data;
+	}
+
+	/**
+	 * @param row
+	 * @return
+	 */
+	public Box getBox(int row) {
+
+		Box box = new BoxLocal();
+		Iterator<String> iterator = colNameMap.keySet().iterator();
+		while (iterator.hasNext()) {
+			String colName = iterator.next();
+			String data = s(colName, row);
+			box.put(colName, data);
+		}
+
+		return box;
+
+	}
+
+	/**
+	 * @return
+	 */
+	public Box getBox() {
+
+		if (recodes.size() != 1) {
+			throw new RuntimeException();
+		}
+
+		return getBox(0);
+
+	}
+
+}
+
+```
+- 컬랙션객체의 문제점을 해결하기 위해 Table 클래스를 만들었습니다. 테이블의 데이터를 입력하고 조회할 수 있는 레코드와 컬럼의 개념을 적용했습니다. 또한 셀 단위 수정을 하거나 레코드 단위 입력도 가능하게 하고 null 인 데이터는 없도록 하였습니다.
+- 레코드 단위의 데이터를 조회하거나 특정 셀의 데이터를 가져오로 수정하기 편하도록 구성했습니다. 그리고 생성된 Table 객체의 레코드 크기를 만건으로 제한  의도하지 않게 발생되는 메모리 부족 문제를 차단합니다.
+
+```
+package com.code5.fw.db;
+
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.ResultSetMetaData;
+import java.sql.SQLException;
+import java.util.ArrayList;
+
+import com.code5.fw.data.Table;
+import com.code5.fw.web.Box;
+
+/**
+ * @author seuk
+ *
+ */
+class SqlRunner {
+
+	/**
+	 * @param transaction
+	 * @param SQL
+	 * @return
+	 */
+	String getSQL(Transaction transaction, String KEY) throws SQLException {
+
+		PreparedStatement ps = transaction.prepareStatement("SELECT SQL FROM FRAME_SQL WHERE KEY = ?");
+		ps.setString(1, KEY);
+
+		ResultSet rs = transaction.getResultSet(ps);
+
+		if (!rs.next()) {
+			throw new RuntimeException();
+		}
+
+		String sql = rs.getString("SQL");
+		return sql;
+
+	}
+
+	/**
+	 * @param sql
+	 * @return
+	 * @throws SQLException
+	 */
+	SqlRunnerB getSqlRunnerB(String sql) throws SQLException {
+
+		ArrayList<String> param = new ArrayList<String>();
+
+		StringBuffer sqlB = new StringBuffer();
+
+		int fromIndex = -1;
+		for (int i = 0; i < 1000; i++) {
+
+			int sp = sql.indexOf("[", fromIndex);
+			if (sp == -1) {
+
+				sqlB.append(sql.substring(fromIndex + 1));
+
+				break;
+			}
+
+			int ep = sql.indexOf("]", sp + 1);
+
+			param.add(sql.substring(sp + 1, ep));
+			sqlB.append(sql.substring(fromIndex + 1, sp) + "?");
+
+			fromIndex = ep;
+		}
+
+		SqlRunnerB sqlRunnerB = new SqlRunnerB();
+		sqlRunnerB.param = param;
+		sqlRunnerB.sql = sqlB.toString();
+		sqlRunnerB.sqlOrg = sql;
+
+		return sqlRunnerB;
+	}
+
+	/**
+	 * @param sql
+	 * @return
+	 * 
+	 * 
+	 *         SQL 을 분석해서 파라메터 부분을 인식하고 바인트처리를 위한 SQL 변환을 한다.
+	 */
+	SqlRunnerB getSqlRunnerB(Transaction transaction, String KEY) throws SQLException {
+
+		String sql = getSQL(transaction, KEY);
+		SqlRunnerB sqlRunnerB = getSqlRunnerB(sql);
+		sqlRunnerB.key = KEY;
+
+		System.out.println(sqlRunnerB.sqlOrg);
+		System.out.println(sqlRunnerB.sql);
+		System.out.println(sqlRunnerB.key);
+
+		return sqlRunnerB;
+	}
+
+	/**
+	 *
+	 */
+	public Table getTable(Transaction transaction, Box box, String FORM_NO) throws SQLException {
+
+		SqlRunnerB sqlRunnerB = getSqlRunnerB(transaction, FORM_NO);
+
+		PreparedStatement ps = transaction.prepareStatement(sqlRunnerB.sql);
+
+		String exeSql = sqlRunnerB.sql;
+		for (int i = 0; i < sqlRunnerB.param.size(); i++) {
+
+			String key = sqlRunnerB.param.get(i);
+			String data = box.s(key);
+			ps.setString(i + 1, data);
+
+			exeSql = exeSql.replace("?", "'" + data + "'");
+		}
+
+		System.out.println(exeSql);
+
+		ResultSet rs = transaction.getResultSet(ps);
+
+		ResultSetMetaData metaData = rs.getMetaData();
+		int columnCount = metaData.getColumnCount();
+		String[] cols = new String[columnCount];
+
+		for (int i = 0; i < cols.length; i++) {
+			cols[i] = metaData.getColumnName(i + 1);
+		}
+
+		Table table = new Table(cols);
+
+		while (rs.next()) {
+
+			String[] recode = new String[columnCount];
+
+			for (int i = 0; i < cols.length; i++) {
+				recode[i] = rs.getString(cols[i]);
+			}
+
+			boolean isAddRecode = table.addRecode(recode);
+			if (!isAddRecode) {
+				break;
+			}
+		}
+
+		return table;
+	}
+
+	/**
+	 *
+	 */
+	public int executeSql(Transaction transaction, Box box, String FORM_NO) throws SQLException {
+
+		SqlRunnerB sqlRunnerB = getSqlRunnerB(transaction, FORM_NO);
+		PreparedStatement ps = transaction.prepareStatement(sqlRunnerB.sql);
+
+		String exeSql = sqlRunnerB.sql;
+		for (int i = 0; i < sqlRunnerB.param.size(); i++) {
+
+			String key = sqlRunnerB.param.get(i);
+			String data = box.s(key);
+			ps.setString(i + 1, data);
+
+			exeSql = exeSql.replace("?", "'" + data + "'");
+		}
+
+		System.out.println(exeSql);
+
+		return ps.executeUpdate();
+	}
+
+}
+
+```
+- 사실 Table 클래스는 지금 만들 SQLRunner 클래스를 위해 먼저 만들었습니다. 비즈니스로직은 DBMS 가 없이는 구현이 불가능하고 DBMS 는 SQL 을 사용해 데이터가 제어됩니다. Table 클래스는 조회 SQL 결과를 어렵게 컬랙션객체로 사용하지 않기 위해 만들었습니다. 
+- SQLRunner 클래스의 입력/수정/삭제를 수행하는 executeSql 과 테이블형태의 데이터를 가져오는 getTable로 구성됩니다. 
+- SQL 은 FRAME_SQL 이라는 테이블에 저장되어 있습니다. 파라메터로 넘긴 KEY 를 가지고 SQL 을 DB 에 읽어옵니다. 이후 읽어온 SQL 은 바인드변수를 처리할 수 있는 형태로 가공되고 같이 전달된 파라메터를 설정해 SQL 을 수행합니다.
+- SQL 은 개발자의 코드와 분리되어 있습니다. 이런 유연함은 SQL 의 수정비용이 개발자의 코드
+
+```java
+package com.code5.fw.db;
+
+import java.sql.SQLException;
+
+import com.code5.fw.data.Table;
+import com.code5.fw.web.Box;
+import com.code5.fw.web.TransactionContext;
+
+/**
+ * @author seuk
+ *
+ */
+/**
+ * @author seuk
+ *
+ */
+/**
+ * @author seuk
+ *
+ */
+public class Sql {
+
+	/**
+	 * 
+	 */
+	private SqlRunner sqlRunner = new SqlRunner();
+
+	/**
+	 * 
+	 */
+	private static Sql sql = new Sql();
+
+	/**
+	 * 
+	 */
+	private Sql() {
+		// 싱글톤 패턴입니다.
+	}
+
+	/**
+	 * @return
+	 */
+	public static Sql getSql() {
+		return sql;
+	}
+
+	/**
+	 * @param FORM_NO
+	 * @return
+	 * @throws SQLException
+	 */
+	public Table getTable(String FORM_NO) throws SQLException {
+
+		Transaction transaction = TransactionContext.getThread();
+		Box box = Box.getThread();
+
+		return sqlRunner.getTable(transaction, box, FORM_NO);
+	}
+
+	/**
+	 * @param FORM_NO
+	 * @return
+	 * @throws SQLException
+	 */
+	public int executeSql(String FORM_NO) throws SQLException {
+		Transaction transaction = TransactionContext.getThread();
+		Box box = Box.getThread();
+
+		return sqlRunner.executeSql(transaction, box, FORM_NO);
+	}
+
+}
+
+```
+- SQL 을 제어하는 SQLRunner 과 이를 사용하는 코드간 결합도를 낮추기 위해 Sql 클래스를 만들었습니다. Sql 클래스는 싱글톤 클래스이고  SQLRunner를 맴버객체로 가지고 있습니다. SQLRunner 의 기능을 사용하면서 외부에는 SQLRunner 를 감추는 역할을 합니다.
+- 또한 AOP 개념이 적용된 Transaction, Box 를 개발자가 신경쓰지 않아도 사용할 수 있게 합니다.
+
+```java
+package com.code5.fw.web;
+
+import java.sql.SQLException;
+
+import com.code5.fw.db.Sql;
+
+/**
+ * @author seuk
+ *
+ */
+public class MasterControllerD {
+
+	/**
+	 * 
+	 */
+	private static String FORM_NO_01 = "MASTERCONTROLLERD_01";
+
+	/**
+	 * 
+	 */
+	private static String FORM_NO_02 = "MASTERCONTROLLERD_02";
+
+	/**
+	 * @return
+	 * @throws SQLException
+	 */
+	Box getSubController(String URL) throws SQLException {
+
+		Box box = Box.getThread();
+		box.put("URL", URL);
+
+		Sql sql = Sql.getSql();
+
+		return sql.getTable(FORM_NO_01).getBox(0);
+
+	}
+
+	/**
+	 * @param key
+	 * @return
+	 * @throws Exception
+	 */
+	Box getJspByKey(String KEY) throws SQLException {
+
+		Box box = Box.getThread();
+
+		box.put("KEY", KEY);
+
+		Sql sql = Sql.getSql();
+
+		return sql.getTable(FORM_NO_02).getBox(0);
+	}
+
+}
+
+```
