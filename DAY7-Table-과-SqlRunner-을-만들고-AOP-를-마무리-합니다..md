@@ -463,7 +463,7 @@ class SqlRunner {
 - 사실 Table 클래스는 지금 만들 SQLRunner 클래스를 위해 먼저 만들었습니다. 비즈니스로직은 DBMS 가 없이는 구현이 불가능하고 DBMS 는 SQL 을 사용해 데이터가 제어됩니다. Table 클래스는 조회 SQL 결과를 어렵게 컬랙션객체로 사용하지 않기 위해 만들었습니다. 
 - SQLRunner 클래스의 입력/수정/삭제를 수행하는 executeSql 과 테이블형태의 데이터를 가져오는 getTable로 구성됩니다. 
 - SQL 은 FRAME_SQL 이라는 테이블에 저장되어 있습니다. 파라메터로 넘긴 KEY 를 가지고 SQL 을 DB 에 읽어옵니다. 이후 읽어온 SQL 은 바인드변수를 처리할 수 있는 형태로 가공되고 같이 전달된 파라메터를 설정해 SQL 을 수행합니다.
-- SQL 은 개발자의 코드와 분리되어 있습니다. 이런 유연함은 SQL 의 수정비용이 개발자의 코드
+- SQL 은 개발자의 코드와 분리되어 있습니다. 이런 유연함은 SQL 의 수정비용이 개발자의 코드까지 가는걸 차단합니다.
 
 ```java
 package com.code5.fw.db;
@@ -600,3 +600,74 @@ public class MasterControllerD {
 }
 
 ```
+```java
+package com.code5.biz.comm001;
+
+import java.sql.SQLException;
+
+import com.code5.fw.data.Table;
+import com.code5.fw.db.Sql;
+import com.code5.fw.web.Box;
+
+/**
+ * @author seuk
+ * 
+ *         게시판
+ *
+ */
+public class Comm001D {
+
+	/**
+	 * 
+	 */
+	private Sql sql = Sql.getSql();
+
+	/**
+	 * 
+	 */
+	private static String FORM_NO_01 = "COMM001D_01";
+
+	/**
+	 * 
+	 */
+	private static String FORM_NO_02 = "COMM001D_02";
+
+	/**
+	 * 
+	 */
+	private static String FORM_NO_03 = "COMM001D_03";
+
+	/**
+	 * @return
+	 */
+	Table comm00101() throws SQLException {
+
+		return sql.getTable(FORM_NO_01);
+	}
+
+	/**
+	 * @return
+	 * @throws SQLException
+	 */
+	Box comm00102() throws SQLException {
+		return sql.getTable(FORM_NO_02).getBox();
+	}
+
+	/**
+	 * @throws SQLException
+	 */
+	int comm00103() throws SQLException {
+		return sql.executeSql(FORM_NO_03);
+	}
+}
+
+```
+```SQL
+여기에 관련 SQL 이 들어감
+```
+- SQL 을 쉽게 사용할 수 있는 Table 과 Sql 을 만들었으니 비즈니스 로직을 수정합니다.
+- 비즈니스로직에 필요한 SQL 을 작성하고 수행만 하면 됩니다. 그리고 SQL 의 commit 과 rollback 은 신경쓰지 않아도 TransactionContext 와  MasterController 에서 제어를 해줍니다. 
+
+
+- AOP 는 개발자가 비즈니스로직의 구현에만 집중할 수 있도록 횡단관점의 기능을 자동화 해줍니다. 데이터, 트랜젝션, 인증, 보안 등의 기능은 프레임워크의 기능으로 흡수하고 구현해 개발자에게 제공합니다.
+- DAY6, DAY7 은 그중 트랜젝션과 트렌젝션을 이용한 SQL 수행을 AOP 관점으로 구현했습니다. 유명한 프레임웍크도 비슷한 패턴으로 구현됩니다. 이글을 보시고 구현된 코드가 이해되고 코드를 개선시킨다면 어떤 프레임워크를 사용하더라도 쉽게 응용이 가능할겁니다.
