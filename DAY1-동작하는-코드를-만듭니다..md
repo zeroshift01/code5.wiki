@@ -86,6 +86,14 @@ public class MasterController extends HttpServlet {
 - WAS 는 web.xml 를 읽어 MasterController 를 서블릿 프로그램으로 등록합니다. 이후 WAS 는 사용자가 인터넷으로 서비스 요청을 하면 HttpServletRequest, HttpServletResponse 객체를 생성하고 MasterController 의 service 메소드를 실행합니다.
 - MasterController.java 와 web.xml 2개의 파일로 동작하는 코드를 만들었습니다.
 
+# 아키텍쳐 패턴 MVC
+![](https://mblogthumb-phinf.pstatic.net/MjAxNzAzMjVfMjUw/MDAxNDkwNDM4NzI4MTIy.4ZtITJJKJW_Nj1gKST0BhKMAzqmMaYIj9PobYJMFD4Ig.xTHT-0qyRKXsA4nZ2xKPNeCxeU2-tLIc-4oyrWq5WBgg.PNG.jhc9639/mvc_role_diagram.png?type=w800)
+
+java 와 서블릿을 사용한 인터넷 프로그램은 단순한 jsp 로 구성된 model1, 비즈니스 로직을 java 로 모듈화한 model2, 아키텍쳐 패턴인 MVC 를 적용한 model3 으로 발전했습니다. MVC 는 사용자 UI 와 비즈니스 로직의 분리, 모델을 통한 데이터 결합도의 확보등 다양한 장점이 있지만 여기선 모듈의 응집도를 집중을 이야기 하고 싶습니다.
+
+MasterController 클래스는 인터넷프로그램의 대문역할을 합니다. 사용자 요청과 실제 업무코드의 연결, 인증, 접근제어, 트랜젝션 제어등 개발자가 신경쓰지 않아도 되는 기능을 
+
+
 
 # SubController :  BoardC.java
 ```java
