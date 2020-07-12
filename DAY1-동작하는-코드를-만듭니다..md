@@ -56,17 +56,7 @@ public class MasterController extends HttpServlet {
 - 인터넷 프로그램을 위해선 사용자가 보낸 데이터를 담고 있는 HttpServletRequest 객체와 서비스를 실행하고 처리한 결과를 사용자에게 전달하는 HttpServletResponse 가 필요합니다.
 - HttpServletRequest 와 HttpServletResponse 를 사용하기 위해서는 service 메소드를 재구현(override) 합니다. 재구현은 이미 구현된 코드를 부모클래스 수정 없이 자식 클래스에서 수정한다는 뜻과 이미 만들어진 코드가 의도한 미래의 코드를 개발한다는 2가지 의미가 있습니다. 첫번째 의미는 부모클래스가 구체클래스인 경우고 두번째의 의미는 부모클래스가 추상클래스 또는 인터페이스인 경우입니다. 구체클래스, 추상클래스, 인터페이스는 여기에서는 중요하지 않으니 무시하셔도 됩니다.
 - service 메소드를 재구현 한다는 뜻은 앞서 이야기한 이미 만들어진 HttpServlet 코드가 의도하는 미래의 코드를 구현했다는 의미입니다.
-- HttpServlet 를 상속받은 MasterController 는 service 메소드를 재구현 했고 HttpServlet 가 의도했던 대로 service 메소드를 통해 인터넷 프로그램에 필요한 2개의 객체 HttpServletRequest, HttpServletResponse 를 쉽게 사용할 수 있게 되었습니다.
-
-- 인터넷을 이용한 
-- WAS 를 직역하면 웹어플리케이션이 수행되는 서비스를 의미하고 항상 사용자의 요청을 받아들일 준비가 되어 있는 프로세스 입니다. 사용자는 인터넷을 이용해 WAS 에 필요로 하는 기능을 요청합니다. HttpServlet 는 사용자의 요청 정보를 HttpServletRequest 객체에 담고 요청을 처리하고 난 뒤 결과를 HttpServletResponse 객체를 통해 제공합니다.
-- HttpServlet 를 상속받은 MasterController 는 사용자의 요청에 대한 데이터의 확인과 요청에 대한 결과의 전달을 HttpServletRequest 와 HttpServletResponse 2개의 객체를 사용 쉽게 구현할 수 있습니다.
-
-- WAS는 서블릿 프로그램을 필요로 합니다. 그리고 서블릿 프로그램이 실행될때 필요한 코드는 HttpServlet에 구현되어 있습니다. HttpServlet 를 상속받은 MasterController 는 
-- HttpServlet 는 추상화 클래스로 서블릿 동작에 필요한 기능은 이미 구현되어 있습니다. 하지만 업무 구현을 위한 service 메소드를 오버라이드 합니다.
-- WAS 는 구동될때 web.xml 에 기록되어 있는 서블릿을 생성합니다. 따라서 MasterController 를 web.xml 에 등록합니다.
-- 서블릿은 웹 환경에서 클라이언트가 전송한 데이터를 처리하고 응답하기 위한 Servlet 클래스의 구현 규칙을 지킨 클래스 입니다. 쉽게 이야기하면 WAS 에서 사용자의 요청을 처리하는 java 프로그램입니다.
-- HttpServlet 를 상속받은 서블릿은 적을 수록 좋습니다. WAS 가 구동할때 서블릿을 생성하는 비용이 크고 WAS 가 종료시 사용한 서블릿을 마무리하는데 시간이 소요되기 때문입니다. 또한 서블릿 오류시 WAS 의 장애로 발전될 가능성이 있어 서블릿 수는 최대한 최소로 관리되어야 합니다.
+- HttpServlet 를 상속받은 MasterController 는 service 메소드를 재구현 했고 HttpServlet 가 의도했던 대로 service 메소드를 통해 인터넷 프로그램에 필요한 2개의 객체 HttpServletRequest, HttpServletResponse 를 쉽게 사용할 수 있게 됩니다.
 
 
 # web.xml
@@ -77,7 +67,7 @@ public class MasterController extends HttpServlet {
 
 	<servlet>
 		<servlet-name>waf</servlet-name>
-		<servlet-class>com.oop.step01.MasterController
+		<servlet-class>com.code5.fw.web.MasterController
 		</servlet-class>
 	</servlet>
 
@@ -89,8 +79,13 @@ public class MasterController extends HttpServlet {
 
 </web-app>
 ```
-- 서블릿으로 사용될 MasterController 기록합니다.
-- http://localhost:11119/waf/BoardC  가 요청된다면 waf 는 MasterController 을 호출하고 이후 문자열인 /listContents 를 MasterController 에 전달하는 형태로 동작하도록 구성합니다.
+- WAS 는 인터넷프로그램의 서버 역할을 합니다. 영어 그대로 읽어보면 웹 어플리케이션 서버로 웹 프로그램이 구현된 코드를 24시간 수행할 수 있는 환경을 의미합니다.
+- WAS 가 시작될때 web.xml 을 읽습니다. web.xml 은 WAS 수행에 필요한 다양한 정보를 담을 수 있지만 지금 알 필요는 없습니다. 우리는 당장 동작하는 코드를 만들어야 합니다. 
+- WAS 를 이용 MasterController 를 동작시키려 합니다. 사용자가 인터넷으로 요청한 정보를 WAS 를 통해 받고 처리한 결과를 WAS 를 이용 사용자에게 전달하고자 합니다.
+- web.xml 에는 서블릿으로 등록된 MasterController 정보와 url 을 통해 MasterController 을 호출할 수 있는 정보를 기록했습니다.
+- WAS 는 web.xml 를 읽어 MasterController 를 서블릿 프로그램으로 등록합니다. 이후 WAS 는 사용자가 인터넷으로 서비스 요청을 하면 HttpServletRequest, HttpServletResponse 객체를 생성하고 MasterController 의 service 메소드를 실행합니다.
+- MasterController.java 와 web.xml 2개의 파일로 동작하는 코드를 만들었습니다.
+
 
 # SubController :  BoardC.java
 ```java
