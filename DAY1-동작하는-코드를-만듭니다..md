@@ -133,7 +133,7 @@ public class MasterController extends HttpServlet {
 
 }
 ```
-#BoardC.java
+# BoardC.java
 ```java
 package com.code5.biz.board.web;
 
