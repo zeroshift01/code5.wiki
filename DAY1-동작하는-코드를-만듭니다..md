@@ -1,4 +1,18 @@
-![프레임워크 개발을 시작했습니다. 시작은 절반이고 동작까지 합니다.](https://postfiles.pstatic.net/MjAyMDA3MDFfMTQz/MDAxNTkzNjA3ODM4MTM0.ZtL4IJiyYkH_NJRt7fWWgzySMi3ymwfrVwxy43zU8PAg.Xekm8arGf2HelFUnvI9-Y3kwSkarfBMlIfI8IgZ16S4g.PNG.skmpro/image.png?type=w966)
+소프트웨어를 개발하기 위한 개발 방법론 중 가장 많이 사용되는 것은 폭포수 개발 방법론 입니다. 사용자의 요구사항을 시작으로 분석/설계/개발/테스트 의 단계를 거처 SW 를 사용자에게 전달하는 방법론입니다. 요구사항의 경험과 유사한 SW 를 만든 사람이 많을 경우 폭포수 방법론의 성공 확률은 높아지지만 반대일 경우 힘들게 만든 SW 는 사용되지 않을 가능성이 높아집니다.
+
+애자일 선언문이 있습니다. (http://agilemanifesto.org/iso/ko/manifesto.html)
+
+- 공정과 도구보다 개인과 상호작용을
+- 포괄적인 문서보다 작동하는 소프트웨어를
+- 계약 협상보다 고객과의 협력을
+- 계획을 따르기보다 변화에 대응하기를
+
+애자일 선언문의 핵심은 작동하는 소프트웨어 입니다. 작동하는 소프트웨어 즉 동작하는 코드는 어려운 요구사항이나 새로 접하는 기술을 쉽게 풀어 나갈 수 있는 도구가 됩니다. 동작하는 코드를 이해하고 새로운 요구사항을 고민해 적용하고 개발자가 이해하기 쉽게 동작하는 코드를 리펙토링 하는 과정을 반복하면 시간이 지날 수록 SW 의 개발비용과 SW 에 얽혀 있는 이해관계자들의 고민이 줄어들게 됩니다. 애자일 선언에 나와 있는 4가지 가치는 동작하는 코드를 통해 확보할 수 있고 동작하는 코드를 빠르게 만드는 경험은 SW 를 쉽게 만들 수 있는 힘이 됩니다.
+
+DAY1 은 동작하는 코드를 만듭니다. 동작하는 코드를 통해 앞으로 나갈 방향을 잡아봅니다.
+
+
+![](https://postfiles.pstatic.net/MjAyMDA3MDFfMTQz/MDAxNTkzNjA3ODM4MTM0.ZtL4IJiyYkH_NJRt7fWWgzySMi3ymwfrVwxy43zU8PAg.Xekm8arGf2HelFUnvI9-Y3kwSkarfBMlIfI8IgZ16S4g.PNG.skmpro/image.png?type=w966)
 - 통합개발도구는 이클립스, WAS 는 톰캣을 사용합니다.
 - 서블릿 라이브러리는 톰캣의 servlet-api.jar 를 사용하고 프로젝트에 추가했습니다.
  
