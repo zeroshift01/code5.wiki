@@ -1,4 +1,4 @@
-소프트웨어를 개발하기 위한 개발 방법론 중 가장 많이 사용되는 것은 폭포수 개발 방법론 입니다. 사용자의 요구사항을 시작으로 분석/설계/개발/테스트 의 단계를 거처 SW 를 사용자에게 전달하는 방법론입니다. 요구사항의 경험과 유사한 SW 를 만든 사람이 많을 경우 폭포수 방법론의 성공 확률은 높아지지만 반대일 경우 힘들게 만든 SW 는 사용되지 않을 가능성이 높아집니다.
+소프트웨어를 개발하기 위한 개발 방법론 중 가장 많이 사용되는 것은 폭포수 개발 방법론 입니다. 사용자의 요구사항을 시작으로 분석/설계/개발/테스트 의 단계를 거처 SW 를 사용자에게 전달하는 방법론입니다. 요구사항의 경험이 있고 유사한 SW 를 만든 사람이 있을때 폭포수 방법론은 성공할 가능성이 높지만 그게 아닐 경우 만든 SW 는 사용되지 않을 가능성이 높습니다. 쉽게 말해 SW를 완벽하게 만든 후 사용자에게 제공하려는 노력이 오히려 사용자가 외면하는 동작하지 않은 SW 가 됩니다.
 
 애자일 선언문이 있습니다. (http://agilemanifesto.org/iso/ko/manifesto.html)
 
@@ -7,20 +7,31 @@
 - 계약 협상보다 고객과의 협력을
 - 계획을 따르기보다 변화에 대응하기를
 
-애자일 선언문의 핵심은 작동하는 소프트웨어 입니다. 작동하는 소프트웨어 즉 동작하는 코드는 어려운 요구사항이나 새로 접하는 기술을 쉽게 풀어 나갈 수 있는 도구가 됩니다. 동작하는 코드를 이해하고 새로운 요구사항을 고민해 적용하고 개발자가 이해하기 쉽게 동작하는 코드를 리펙토링 하는 과정을 반복하면 시간이 지날 수록 SW 의 개발비용과 SW 에 얽혀 있는 이해관계자들의 고민이 줄어들게 됩니다. 애자일 선언에 나와 있는 4가지 가치는 동작하는 코드를 통해 확보할 수 있고 동작하는 코드를 빠르게 만드는 경험은 SW 를 쉽게 만들 수 있는 힘이 됩니다.
+애자일 선언문의 핵심은 작동하는 소프트웨어 입니다. 작동하는 소프트웨어 즉 동작하는 코드는 어려운 요구사항이나 새로 접하는 기술을 쉽게 풀어 나갈 수 있는 도구가 됩니다. 동작하는 코드를 이해하고 새로운 요구사항을 고민해 적용하고 개발자가 이해하기 쉽게 동작하는 코드를 리펙토링 하는 과정을 반복하면 시간이 지날 수록 SW 의 개발비용과 SW 에 얽혀 있는 이해관계자들의 고민이 줄어들게 됩니다. 
 
-폭포수 방법론의 소프트웨어를 사용자에게 늦게 제공한다는 점입니다. 늦게 제공하는 만큼 사용자와 개발자의 SW 개발의 축적된 경험을 활용할 방법이 없습니다.
+애자일 선언은 SW공학이 주장하는 노력을 부정하는게 아닙니다. 동작하는 코드를 통해 폭포수방법론을 빠르게 반복하는 스프린트 방법론으로 개선시킬 수 있고 높은 응집도와 낮은 결합도를 가진 모듈은 동작하는 코드를 계속 개선시켜 확보함을 애자일 소프트웨어 개발 선언과 이를 지키는 애자일 방법론으로 증명하고 있습니다.
 
-폭포수 방법론의 문제점을 해결하기 위해 애자일 방법론이 부각되는 것처럼 애자일 방법론의 핵심인 동작하는 코드는 중요합니다.
 그래서 DAY1 은 가장 먼저 동작하는 코드를 만듭니다.
-
 
 ![](https://postfiles.pstatic.net/MjAyMDA3MDFfMTQz/MDAxNTkzNjA3ODM4MTM0.ZtL4IJiyYkH_NJRt7fWWgzySMi3ymwfrVwxy43zU8PAg.Xekm8arGf2HelFUnvI9-Y3kwSkarfBMlIfI8IgZ16S4g.PNG.skmpro/image.png?type=w966)
 - 통합개발도구는 이클립스, WAS 는 톰캣을 사용합니다.
 - 서블릿 라이브러리는 톰캣의 servlet-api.jar 를 사용하고 프로젝트에 추가했습니다.
+- 동작하는 코드를 위한 준비는 여기서 보시면 됩니다.
  
 # MasterController.java
 ```java
+package com.code5.fw.web;
+
+import java.io.IOException;
+
+import javax.servlet.RequestDispatcher;
+import javax.servlet.ServletException;
+import javax.servlet.http.HttpServlet;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+
+import com.code5.biz.board.web.BoardC;
+
 /**
  * @author seuk
  *
@@ -36,8 +47,10 @@ public class MasterController extends HttpServlet {
 	protected void service(HttpServletRequest request, HttpServletResponse response)
 			throws ServletException, IOException {
 
-```
+	}
+}
 
+```
 - 가장 먼저 마스터 컨트롤러를 만듭니다.
 - MasterController는 HttpServlet 를 상속받아 서블릿을 구현한 클래스로 WAS가 실행될때 객체로 생성 WAS 가 종료 될때까지 요청을 처리합니다.
 - HttpServlet 는 추상화 클래스로 서블릿 동작에 필요한 기능은 이미 구현되어 있습니다. 하지만 업무 구현을 위한 service 메소드를 오버라이드 합니다.
