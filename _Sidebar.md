@@ -2,4 +2,4 @@
 
 # [DAY0](https://github.com/zeroshift01/zeroshift01/wiki/DAY0)
 
-# [DAY1](https://github.com/zeroshift01/zeroshift01/wiki/DAY1)
+# [DAY1 동작하는 코드를 만듭니다.](https://github.com/zeroshift01/zeroshift01/wiki/DAY1 동작하는 코드를 만듭니다.)
