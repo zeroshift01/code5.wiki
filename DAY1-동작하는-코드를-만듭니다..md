@@ -16,7 +16,7 @@
 ![](https://postfiles.pstatic.net/MjAyMDA3MDFfMTQz/MDAxNTkzNjA3ODM4MTM0.ZtL4IJiyYkH_NJRt7fWWgzySMi3ymwfrVwxy43zU8PAg.Xekm8arGf2HelFUnvI9-Y3kwSkarfBMlIfI8IgZ16S4g.PNG.skmpro/image.png?type=w966)
 - 통합개발도구는 이클립스, WAS 는 톰캣을 사용합니다.
 - 서블릿 라이브러리는 톰캣의 servlet-api.jar 를 사용하고 프로젝트에 추가했습니다.
-- 동작하는 코드를 위한 준비는 여기서 보시면 됩니다.
+- 동작하는 코드를 위한 준비과정은 따로 이야기 합니다.
  
 # MasterController.java
 ```java
@@ -51,8 +51,18 @@ public class MasterController extends HttpServlet {
 }
 
 ```
-- 가장 먼저 마스터 컨트롤러를 만듭니다.
-- MasterController는 HttpServlet 를 상속받아 서블릿을 구현한 클래스로 WAS가 실행될때 객체로 생성 WAS 가 종료 될때까지 요청을 처리합니다.
+- MasterController.java 는 앞으로 만들 프레임워크의 뼈대 역할을 하는 클래스입니다.
+- MasterController는 HttpServlet 를 상속받았습니다. 상속의 코드를 재사용한다는 의미입니다. HttpServlet 는 인터넷을 통한 서비스를 구현할 수 있는 코드가 이미 있습니다. 그래서 HttpServlet 를 상속받은 MasterController 는 쉽게 인터넷 프로그램을 할 수 있습니다.
+- 사용자가 보낸 데이터를 담고 있는 HttpServletRequest 객체와 서비스를 실행하고 처리한 결과를 사용자에게 전달하는 HttpServletResponse 를 사용할 수 있습니다.
+- HttpServletRequest 와 HttpServletResponse 를 사용하기 위해서는 service 메소드를 재구현(override) 합니다. 재구현은 이미 구현된 코드를 부모클래스 수정 없이 자식 클래스에서 수정한다는 뜻과 이미 만들어진 코드가 의도한 미래의 코드를 개발한다는 2가지 의미가 있습니다. 첫번째 의미는 부모클래스가 구체클래스인 경우고 두번째의 의미는 부모클래스가 추상클래스 또는 인터페이스인 경우입니다. 구체클래스, 추상클래스, 인터페이스는 여기에서는 중요하지 않으니 무시하셔도 됩니다.
+- service 메소드를 재구현 한다는 뜻은 앞서 이야기한 이미 만들어진 HttpServlet 코드가 의도하는 미래의 코드를 구현했다는 의미입니다.
+- HttpServlet 를 상속받은 MasterController 는 service 메소드를 재구현 했고 HttpServlet 가 의도했던 대로 service 메소드를 통해 인터넷 프로그램에 필요한 2개의 객체 HttpServletRequest, HttpServletResponse 를 쉽게 사용할 수 있게 되었습니다.
+
+- 인터넷을 이용한 
+- WAS 를 직역하면 웹어플리케이션이 수행되는 서비스를 의미하고 항상 사용자의 요청을 받아들일 준비가 되어 있는 프로세스 입니다. 사용자는 인터넷을 이용해 WAS 에 필요로 하는 기능을 요청합니다. HttpServlet 는 사용자의 요청 정보를 HttpServletRequest 객체에 담고 요청을 처리하고 난 뒤 결과를 HttpServletResponse 객체를 통해 제공합니다.
+- HttpServlet 를 상속받은 MasterController 는 사용자의 요청에 대한 데이터의 확인과 요청에 대한 결과의 전달을 HttpServletRequest 와 HttpServletResponse 2개의 객체를 사용 쉽게 구현할 수 있습니다.
+
+- WAS는 서블릿 프로그램을 필요로 합니다. 그리고 서블릿 프로그램이 실행될때 필요한 코드는 HttpServlet에 구현되어 있습니다. HttpServlet 를 상속받은 MasterController 는 
 - HttpServlet 는 추상화 클래스로 서블릿 동작에 필요한 기능은 이미 구현되어 있습니다. 하지만 업무 구현을 위한 service 메소드를 오버라이드 합니다.
 - WAS 는 구동될때 web.xml 에 기록되어 있는 서블릿을 생성합니다. 따라서 MasterController 를 web.xml 에 등록합니다.
 - 서블릿은 웹 환경에서 클라이언트가 전송한 데이터를 처리하고 응답하기 위한 Servlet 클래스의 구현 규칙을 지킨 클래스 입니다. 쉽게 이야기하면 WAS 에서 사용자의 요청을 처리하는 java 프로그램입니다.
