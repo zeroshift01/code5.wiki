@@ -24,13 +24,10 @@ package com.code5.fw.web;
 
 import java.io.IOException;
 
-import javax.servlet.RequestDispatcher;
 import javax.servlet.ServletException;
 import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
-
-import com.code5.biz.board.web.BoardC;
 
 /**
  * @author seuk
@@ -47,7 +44,11 @@ public class MasterController extends HttpServlet {
 	protected void service(HttpServletRequest request, HttpServletResponse response)
 			throws ServletException, IOException {
 
+		String name = request.getParameter("name");
+
+		response.getOutputStream().println("welcome:" + name);
 	}
+
 }
 
 ```
@@ -84,19 +85,59 @@ public class MasterController extends HttpServlet {
 - WAS 를 이용 MasterController 를 동작시키려 합니다. 사용자가 인터넷으로 요청한 정보를 WAS 를 통해 받고 처리한 결과를 WAS 를 이용 사용자에게 전달하고자 합니다.
 - web.xml 에는 서블릿으로 등록된 MasterController 정보와 url 을 통해 MasterController 을 호출할 수 있는 정보를 기록했습니다.
 - WAS 는 web.xml 를 읽어 MasterController 를 서블릿 프로그램으로 등록합니다. 이후 WAS 는 사용자가 인터넷으로 서비스 요청을 하면 HttpServletRequest, HttpServletResponse 객체를 생성하고 MasterController 의 service 메소드를 실행합니다.
-- MasterController.java 와 web.xml 2개의 파일로 동작하는 코드를 만들었습니다.
+- MasterController.java 와 web.xml 2개의 파일로 동작하는 코드를 만들고 실행합니다.
+
+![](https://postfiles.pstatic.net/MjAyMDA3MTJfMzIg/MDAxNTk0NTU1MzEwNzk2.l80A4Dy5OcJXkNBdceMBbbM6eLNbZ9nDFwff_-uxUd4g.1DLWJSrCGVjiAXtQMGH7BsyS98TMyvi8GMXd9Zqjv7Eg.PNG.skmpro/image.png?type=w966)
 
 # 아키텍쳐 패턴 MVC
 ![](https://mblogthumb-phinf.pstatic.net/MjAxNzAzMjVfMjUw/MDAxNDkwNDM4NzI4MTIy.4ZtITJJKJW_Nj1gKST0BhKMAzqmMaYIj9PobYJMFD4Ig.xTHT-0qyRKXsA4nZ2xKPNeCxeU2-tLIc-4oyrWq5WBgg.PNG.jhc9639/mvc_role_diagram.png?type=w800)
 
-java 와 서블릿을 사용한 인터넷 프로그램은 단순한 jsp 로 구성된 model1, 비즈니스 로직을 java 로 모듈화한 model2, 아키텍쳐 패턴인 MVC 를 적용한 model3 으로 발전했습니다. MVC 는 사용자 UI 와 비즈니스 로직의 분리, 모델을 통한 데이터 결합도의 확보등 다양한 장점이 있지만 여기선 모듈의 응집도를 집중을 이야기 하고 싶습니다.
+java 와 서블릿을 사용한 인터넷 프로그램은 단순한 jsp 로 구성된 model1, 비즈니스 로직을 java 로 모듈화한 model2, 아키텍쳐 패턴인 MVC 를 적용한 model3 으로 발전했습니다. MVC 는 사용자 UI 와 비즈니스 로직의 분리, 모델의 사용으로 제공되는 데이터 결합도와 반복되는 코드를 기능 응집도를 가진 모듈로 자동화 할 수 있는 것 등의 다양한 장점이 있습니다. MVC 아키텍쳐패턴은 이런 다양한 장점을 프레임워크로 구현 개발자가 쉽게 인터넷 프로그램을 할 수 있도록 제공합니다.
 
-MasterController 클래스는 인터넷프로그램의 대문역할을 합니다. 사용자 요청과 실제 업무코드의 연결, 인증, 접근제어, 트랜젝션 제어등 개발자가 신경쓰지 않아도 되는 기능을 
-
-
-
-# SubController :  BoardC.java
+# MasterController.java
 ```java
+package com.code5.fw.web;
+
+import java.io.IOException;
+
+import javax.servlet.RequestDispatcher;
+import javax.servlet.ServletException;
+import javax.servlet.http.HttpServlet;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+
+import com.code5.biz.board.web.BoardC;
+
+/**
+ * @author seuk
+ *
+ */
+public class MasterController extends HttpServlet {
+
+	/**
+	 * 
+	 */
+	private static final long serialVersionUID = 1L;
+
+	@Override
+	protected void service(HttpServletRequest request, HttpServletResponse response)
+			throws ServletException, IOException {
+
+		BoardC boardC = new BoardC();
+		String jsp = boardC.welcome(request);
+
+		RequestDispatcher dispatcher = request.getRequestDispatcher(jsp);
+		dispatcher.forward(request, response);
+
+	}
+
+}
+```
+```java
+package com.code5.biz.board.web;
+
+import javax.servlet.http.HttpServletRequest;
+
 /**
  * @author seuk
  *
@@ -107,75 +148,30 @@ public class BoardC {
 	 * @param request
 	 * @return
 	 */
-	public String listContents(HttpServletRequest request) {
+	public String welcome(HttpServletRequest request) {
 
-		return "/board/listContents.jsp";
-	}
+		String name = request.getParameter("name");
 
-	/**
-	 * @param request
-	 * @return
-	 */
-	public String loadContent(HttpServletRequest request) {
+		String ret = "welcome:" + name;
 
-		return "/board/loadContent.jsp";
-	}
+		request.setAttribute("ret", ret);
 
-	/**
-	 * @param request
-	 * @return
-	 */
-	public String saveContent(HttpServletRequest request) {
-
-		return "/board/saveContent.jsp";
+		return "/biz/board/welcome.jsp";
 	}
 
 }
 
 ```
-- MVC 패턴에서 Controller 역할을 하는 클래스 입니다. 서블릿을 구현하지 않아도 웹 프로그램의 요청을 처리할 수 있습니다. MasterController 구분하기 위해 SubController 로 이야기 하겠습니다.
-- 요청을 처리후 응답할 view 를 리턴합니다.
-
-# MasterController 와 SubController 연결
+# welcome.jsp
 ```java
-@Override
-protected void service(HttpServletRequest request, HttpServletResponse response)
-		throws ServletException, IOException {
+<%@ page contentType="text/html; charset=UTF-8"%>
+<%
+	String ret = (String) request.getAttribute("ret");
 
-	String pathInfo = request.getPathInfo().substring(1);
-	String mode = request.getParameter("mode");
-	String jsp = "error.jsp";
-
-	if ("BoardC".equals(pathInfo)) {
-
-		BoardC boardC = new BoardC();
-
-		if ("listContents".equals(mode)) {
-
-			jsp = boardC.listContents(request);
-
-		} else if ("loadContent".equals(mode)) {
-
-			jsp = boardC.loadContent(request);
-
-		} else if ("saveContent".equals(mode)) {
-
-			jsp = boardC.saveContent(request);
-
-		}
-	}
-
-	RequestDispatcher dispatcher = request.getRequestDispatcher(jsp);
-	dispatcher.forward(request, response);
-
-}
+	out.println(ret);
+%>
 ```
-- http://localhost:11119/waf/BoardC  의 url 과 함께 데이터를 WAS 에 전송합니다. 사용자가 전송한 데이터는 HttpServletRequest (이후 request 로 이야기합니다.) 로 캡슐화 되고 web.xml 에 기록된것 처럼 MasterController 를 찾아 service 메소드를 실행합니다.
-- 사용자의 데이터는 캡슐화 되었습니다. 쉽게 이야기 하면 복잡한 데이터 구조를 이해하지 않아도 필요한 데이터를 꺼내올 수 있다는 의미입니다. 캡슐화된 request를 활용해 getPathInfo() 로 /listContents 를 가져오고 getParameter("mode") 로 mode 의 값을 가져옵니다.
-- MasterController 와 SubController 연결할 준비는 끝났습니다. pathInfo 로 SubController를 찾고 mode 로 SubController의 메소드를 호출하면 됩니다.
-- SubController 의 수행 결과는 View 의 정보입니다. jsp 를 지정하고 jsp 로 forward 한 후 요청의 처리는 종료됩니다.
-
-![사용자의 요청을 디버그로 확인했습니다. pathInfo 의 값은 "BoardC" 인것을 확인할 수 있습니다.](https://postfiles.pstatic.net/MjAyMDA3MDFfMjY5/MDAxNTkzNjA4ODI4NDQ5.tbtc5OiYhqTx3sNSHfI0eoaW5td4jHlXcd9cYabQN98g.E263_YfAivtiTsREMxAQxlKVggFZ0NjtTTnN5wjn2rEg.PNG.skmpro/SE-24c7f22c-0812-4951-9653-b8a3db8cccc5.png?type=w966)
+- MVC 아키텍쳐 패턴을 구현하기 위해 컨트롤러와 뷰를 분리했습니다. BoardC.java 는 콘트롤러 welcome.jsp 는 뷰의 역할을 합니다. 비즈니스 코드는 컨트롤러인 BoardC.java 에서 구현하고 결과는 뷰인 welcome.jsp 에서 처리합니다. 뷰와 컨트롤러는 시간이 지날수록 많아지고 MasterController 는 요청과 처리를 연결하는 역할을 합니다.
 
 
 # DAY1 마무리
