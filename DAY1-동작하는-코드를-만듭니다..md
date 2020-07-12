@@ -53,7 +53,7 @@ public class MasterController extends HttpServlet {
 ```
 - MasterController.java 는 앞으로 만들 프레임워크의 뼈대 역할을 하는 클래스입니다.
 - MasterController는 HttpServlet 를 상속받았습니다. 상속의 코드를 재사용한다는 의미입니다. HttpServlet 는 인터넷을 통한 서비스를 구현할 수 있는 코드가 이미 있습니다. 그래서 HttpServlet 를 상속받은 MasterController 는 쉽게 인터넷 프로그램을 할 수 있습니다.
-- 사용자가 보낸 데이터를 담고 있는 HttpServletRequest 객체와 서비스를 실행하고 처리한 결과를 사용자에게 전달하는 HttpServletResponse 를 사용할 수 있습니다.
+- 인터넷 프로그램을 위해선 사용자가 보낸 데이터를 담고 있는 HttpServletRequest 객체와 서비스를 실행하고 처리한 결과를 사용자에게 전달하는 HttpServletResponse 가 필요합니다.
 - HttpServletRequest 와 HttpServletResponse 를 사용하기 위해서는 service 메소드를 재구현(override) 합니다. 재구현은 이미 구현된 코드를 부모클래스 수정 없이 자식 클래스에서 수정한다는 뜻과 이미 만들어진 코드가 의도한 미래의 코드를 개발한다는 2가지 의미가 있습니다. 첫번째 의미는 부모클래스가 구체클래스인 경우고 두번째의 의미는 부모클래스가 추상클래스 또는 인터페이스인 경우입니다. 구체클래스, 추상클래스, 인터페이스는 여기에서는 중요하지 않으니 무시하셔도 됩니다.
 - service 메소드를 재구현 한다는 뜻은 앞서 이야기한 이미 만들어진 HttpServlet 코드가 의도하는 미래의 코드를 구현했다는 의미입니다.
 - HttpServlet 를 상속받은 MasterController 는 service 메소드를 재구현 했고 HttpServlet 가 의도했던 대로 service 메소드를 통해 인터넷 프로그램에 필요한 2개의 객체 HttpServletRequest, HttpServletResponse 를 쉽게 사용할 수 있게 되었습니다.
