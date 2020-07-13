@@ -73,6 +73,18 @@ public abstract class Box implements Serializable {
 
 # MasterController.java
 ```java
+package com.code5.fw.web;
+
+import java.io.IOException;
+
+import javax.servlet.RequestDispatcher;
+import javax.servlet.ServletException;
+import javax.servlet.http.HttpServlet;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+
+import com.code5.biz.board.web.BoardC;
+
 /**
  * @author seuk
  *
@@ -84,64 +96,49 @@ public class MasterController extends HttpServlet {
 	 */
 	private static final long serialVersionUID = 1L;
 
-	/**
-	 * @return
-	 */
-	private String execSubController() throws Exception {
-
-		MasterControllerD dao = new MasterControllerD();
-		String[] str = dao.getSubController();
-		String className = str[0];
-		String methodName = str[1];
-
-		@SuppressWarnings("rawtypes")
-		Class newClass = Class.forName(className);
-
-		@SuppressWarnings({ "rawtypes", "unchecked" })
-		Constructor constructor = newClass.getConstructor();
-		Object instance = constructor.newInstance();
-
-		Method method = instance.getClass().getDeclaredMethod(methodName);
-		return (String) method.invoke(instance);
-	}
-
 	@Override
 	protected void service(HttpServletRequest request, HttpServletResponse response)
 			throws ServletException, IOException {
 
-		Box box = new BoxHttp(request);
-		Box.setThread(box);
-
+		// [3]
 		try {
 
-			String pathInfo = request.getPathInfo().substring(1);
+			Box box = new BoxHttp(request);
+			// [1]
+			Box.setThread(box);
 
-			box.put("pathInfo", pathInfo);
-
-			String jsp = execSubController();
+			BoardC boardC = new BoardC();
+			String jsp = boardC.welcome();
 
 			RequestDispatcher dispatcher = request.getRequestDispatcher(jsp);
 			dispatcher.forward(request, response);
 
 		} catch (Exception ex) {
+
 			throw new ServletException(ex);
+
 		} finally {
+
+			// [2]
 			Box.removeThread();
 		}
 
 	}
 
 }
-
 ```
-- MasterController 의 형태를 리펙토링 했습니다. 먼저 execSubController 메소드를 만들어 서브콘트롤러의 실행과정을 이동시켰습니다. 그리고 DAO 역할을 하는 MasterControllerD.java 를 만들어 서브컨트롤러 정보를 가져오도록 하였습니다.
-- 하드코딩으로 되어있는 서브콘트롤러 실행과정을 동적로딩 방식으로 변경했습니다. 객체지향의 가장 큰 장점인 실행시점에 객체가 결정됨을 코드로 구현했습니다.
-- Box.setThread(box); 쓰레드 로컬을 사용한 AOP 구현의 핵심입니다. 생성된 Box 는 setThread 메소드를 통해 쓰레드 실행동안 공유됩니다.
-- Box.removeThread(); 사용자의 요청을 처리한 쓰레드는 종료되지 않고 다른 요청을 받기위해 재사용됩니다. 따라서. service 가 종료시 removeThread 를 호출해 쓰레드의 전역객체로 저장된 Box 를 제거합니다. 또한 finally 에 위치시켜 Exception 발생하더라도 removeThread 를 실행하도록 합니다.
-- SuppressWarnings 는 컴파일 시점의 경고표시를 제거하기 위해 사용했습니다. 코드는 오류가 없어야 하고 경고표시도 제거해야 합니다.
+- 공통기능을 제공하는 Box 클래스를 AOP 개념을 적용했으니 이를 사용할 수 있게 구성하겠습니다.
+- [1] 생성된 Box 객체를 ThreadLocal 에 추가합니다. ThreadLocal 에 추가된 객체는 쓰레드아이디를 키로 가지고 있어 하나의 쓰레드가 수행하는 동안 똑같은 Box 객체를 사용할 수 있습니다.
+- [2] 쓰레드가 종료되는 시점에 ThreadLocal 에 있는 Box 를 제거합니다. 제거한다는 의미는 Box 객체가 생성되고 Box 객체에서 사용한 메모리를 WAS 에서 사용할 수 있게 설정한다는 뜻입니다.
+- [3] try-catch-finally 를 사용했습니다. 비즈니스 로직 또는 service 메소드에서 예외 발생하더라도 Box.removeThread 를 호출하도록 구성했습니다.
+- MasterController 는 쓰레드의 시작과 끝을 알수 있는 service 메소드를 가지고 있습니다. 공통기능이 있는 객체의 생성과 제거를 구현할 수 있는 최적의 메소드로 트렌젝션, 인증 등의 공통기능이 있는 객체의 생성과 제거 코드가 들어갈 예정입니다.
 
 # BoardC.java
 ```java
+package com.code5.biz.board.web;
+
+import com.code5.fw.web.Box;
+
 /**
  * @author seuk
  *
@@ -149,46 +146,52 @@ public class MasterController extends HttpServlet {
 public class BoardC {
 
 	/**
-	 * @param request
+	 * @param box
 	 * @return
-	 */
-	public String listContents() {
-
-		// http://localhost:11118/waf/listContents?pageNo=2
-
-		BoardC.checkPageNo();
-
-		Box box = Box.getThread();
-
-		String pageNo = box.s("pageNo");
-
-		BoardD dao = new BoardD();
-		List<Map<String, String>> listContents = dao.listContents(pageNo);
-		box.put("listContents", listContents);
-
-		return "/biz/board/listContents.jsp";
-	}
-
-	/**
 	 * 
+	 *         [1]
 	 */
-	private static void checkPageNo() {
+	public String welcome() {
 
 		Box box = Box.getThread();
-		String pageNo = box.s("pageNo");
-		if ("".equals(pageNo)) {
-			throw new RuntimeException();
-		}
 
+		String name = box.getString("name");
+
+		String ret = "welcome:" + name;
+
+		box.put("ret", ret);
+
+		return "/biz/board/welcome.jsp";
 	}
-```
-- 파라메터로 Box 를 받지 않아도 사용자가 전송한 데이터를 필요할때 꺼내 쓸 수 있습니다.
-- BoardC.checkPageNo와 같은 static 메소드에서도 같은 쓰레드의 흐름안에 있기 때문에 파라메터를 받지 않아도 동일하게 사용 가능합니다.
-- AOP 는 종단관점의 객체를 필요할때 가져오는 기능을 제공합니다. 
-- 스프링등 어노테이션을 사용하는 프레임워크와 동작은 유사합니다.
 
-# BoardC_test
+}
+```
+
+# welcome.jsp
+```jsp
+<%@page import="com.code5.fw.web.Box"%>
+<%@ page contentType="text/html; charset=UTF-8"%>
+<%
+
+	// [2]
+	Box box = Box.getThread();
+
+	String ret = (String) request.getAttribute("ret");
+
+	out.println(ret);
+%>
+```
+- 공통기능이 있는 Box 를 ThreadLoacal 을 이용 AOP 형태로 발전 시켰습니다.
+- [1] 파라메터 없이 welcome 메소드에서 Box 객체를 가져올 수 있습니다.
+- [2] jsp 도 똑같은 형태로 Box 객체를 가져와 사용할 수 있습니다.
+
+
+# BoardC_test.java
 ```java
+package com.code5.biz.board.web;
+
+import com.code5.fw.web.Box;
+
 /**
  * @author seuk
  *
@@ -200,34 +203,33 @@ public class BoardC_test {
 	 */
 	public static void main(String[] args) {
 
-		Box box = new BoxLocal();
-		Box.setThread(box);
+		// [1]
+		Box box = Box.getThread();
+
+		box.put("name", "hello world!");
 
 		BoardC boardC = new BoardC();
-
-		box.put("pageNo", "1");
-
-		boardC.listContents(box);
+		boardC.welcome();
 
 	}
-```
-- 쓰레드 로컬을 사용한 AOP 를 구현했으니 테스트 코드를 수정하겠습니다.
-- 그런데 문제가 생겼습니다. Box.setThreadLocal 는 디폴트접근자로 com.code5.fw.web 패키지와 다른 com.code5.biz.board.web 에서는 사용할 수 없습니다.
-- 쓰레드로컬을 이용할때 주의할 점은 쓰레드로컬에 전역객체를 저장할때와 저장한 전역객체를 제거하는 부분을 알고 있어야 한다는 점입니다.
-- setThread, removeThread 가 public 으로 선언되면 다른 코드에 사용될 수 있고 호출되면 의도했던 AOP 기능에 문제가 생길 수 있습니다.
-#
-```java
-/**
- * @author seuk
- *
- */
-public abstract class Box implements Serializable {
 
+}
+
+```
+
+# Box.getThread()
+```java
 	/**
 	 * @param box
+	 * 
+	 *            [2]
 	 */
 	public static Box getThread() {
+
 		Box box = TL.get();
+
+		// [3]
+
 		if (box != null) {
 			return box;
 		}
@@ -235,32 +237,7 @@ public abstract class Box implements Serializable {
 		setThread(box);
 		return box;
 	}
-
 ```
-- Box.getThread 를 수정합니다. WAS 처럼 멀티스레드환경은 진입과 종료시점을 명확하게 알 수 있는 service 같은 메소드가 있지만 BoardC_test 같은 단일쓰레드 환경의 프로그램은 종료시점을 시작과 종료시점을 신경쓰지 않아도 됩니다.
-- 따라서 단일 쓰레드일 경우 getThread 만 사용해도 되도록 코드를 구성합니다.
-
-# BoardC_test 
-```java
-/**
- * @author seuk
- *
- */
-public class BoardC_test {
-
-	/**
-	 * @param args
-	 */
-	public static void main(String[] args) {
-
-		Box box = Box.getThread();
-		box.put("pageNo", "1");
-
-		BoardC boardC = new BoardC();
-		boardC.listContents();
-
-	}
-
-}
-```
-- 개션된 테스트 코드입니다. 테스트 코드와 같은 단일 쓰레드일 경우 쓰레드로컬에 전역객체를 저장하는 걸 신경쓰지 않아도 Box 를 필요할때 사용할 수 있습니다.
+- BoardC_test 는 WAS 가 없어도 비즈니스 로직인 BoardC.welcome 메소드를 실행 할 수 있는 테스트 코드입니다.
+- [1] MasterController 하고는 다르게 setThread, removeThread 가 없습니다. BoardC_test 는 단일 쓰레드로 수행되고 BoxHttp 가 아닌 BoxLocal 을 사용합니다.
+- [2] 단일 쓰레드, BoxLocal 필요한 경우도 getThread 에서 해결할 수 있도록 구성했습니다. 이런 노력은 AOP 를 이용한 공통기능 사용을 쉽게 해줍니다.
