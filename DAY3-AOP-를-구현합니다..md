@@ -241,3 +241,6 @@ public class BoardC_test {
 - BoardC_test 는 WAS 가 없어도 비즈니스 로직인 BoardC.welcome 메소드를 실행 할 수 있는 테스트 코드입니다.
 - [1] MasterController 하고는 다르게 setThread, removeThread 가 없습니다. BoardC_test 는 단일 쓰레드로 수행되고 BoxHttp 가 아닌 BoxLocal 을 사용합니다.
 - [2] 단일 쓰레드, BoxLocal 필요한 경우도 getThread 에서 해결할 수 있도록 구성했습니다. 이런 노력은 AOP 를 이용한 공통기능 사용을 쉽게 해줍니다.
+
+# DAY3 마무리
+AOP 는 프레임워크를 쉽게 사용할 수 있는 동기를 제공해 줍니다. 개발자는 인증, 트렌젝션, 로그 등의 기능을 신경쓰지 않고 비즈니스 로직에만 집중할 수 있게 해줍니다. 그리고 비즈니스 로직에 집중할 수 있도록 전역 객체, 파라메터를 사용하지 않는 ThreadLocal 을 통해 공통기능을 제공합니다. 스프링에서 구현된 AOP 내부를 보면 Threadlocal 이 있습니다. ThreadLocal 은 AOP 의 핵심 클래스이고 멀티쓰레드 환경에서 안전한 전역 객체(의미상 전역 객체)를 제공하는 핵심 클래스입니다.
