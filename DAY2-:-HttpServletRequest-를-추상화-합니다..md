@@ -38,44 +38,54 @@ public class BoardC_test {
 
 }
 ```
-- 모든일이 그렇지만 개발을 하기 우해 반복되는 행동을 많이 합니다. DAY1 에서 만든 비즈니스 로직이 구현된 BoardC.welcome 메소드를 완성하기 위해서 반복되는 행동을 합니다. 코드를 수정하고 브라우져를 열어 WAS 에 서비스를 요청하고 디버그하고 다시 코드를 수정하는 행동을 반복합니다.
-- 반복을 자동화 할 수 있는건 SW 를 개발하는 개발자의 장점입니다. 그 장점을 살려 아직 구현중인 BoardC.welcome 를 테스트 할 수 있는 코드를 먼저 만들겠습니다. 테스트코드를 먼저 만드는 방법은 TDD 라고 이야기를 하는데 이후 TDD 에 대해서 이야기 드리겠습니다.
-- 테스트 코드를 만들었는데 문제가 있습니다. 
-- [1] HttpServletRequest 는 추상클래스로 추상클래스를 실체화 한 객체가 필요합니다. 문제는 테스트 코드는 WAS 환경에서 수행하지 않기 때문에 HttpServletRequest 를 실체화 한 객체를 가져올 수 없습니다.
+- 모든 일이 그렇지만 개발을 할때도 반복되는 행동을 많이 합니다. DAY1 에서 만든 BoardC.welcome 를 완성할때도 반복되는 행동을 합니다. 코드를 수정하고 브라우져를 열어 WAS 에 서비스를 요청하고 디버그하고 다시 코드를 수정하는 행동을 반복합니다.
+- 하지만 SW 를 개발할때 들어가는 반복은 쉽게 자동화 할 수 있습니다. 자동화는 SW 개발의 장점이고 그 장점을 살려 아직 완성이 안된 BoardC.welcome 를 테스트 할 수 있는 코드를 먼저 만들겠습니다. 구현되지 않은 코드에 대한 테스트 코드를 먼저 만드는 기법을 TDD 라고 이야기를 하는데 이후 TDD 에 대해서 이야기 드리겠습니다.
+- 그런데 테스트 코드에 문제가 있습니다. 
+- [1] HttpServletRequest 는 추상클래스로 추상클래스를 실체화 한 객체가 필요합니다. 테스트 코드는 WAS 와 관계 없이 수행되기 때문에 HttpServletRequest 를 실체화 한 객체를 사용할 수 없습니다.
 - [2] request.setParameter 메소드가 없습니다. 사용자가 넘겨준 값을 가져오는 request.getParameter 를 제공하지만 사용자가 넘겨준 값을 설정하는 set 메소드가 없습니다. 정보은닉 관점에서 잘 구현된 경우이지만 테스트를 위한 코드에서는 사용자가 넘겨준 값을 설정할 방법이 없습니다.
-- [3] request.setParameter 대안으로 request.setAttribute 를 사용합니다. 하지만 BoardC.welcome 메소드에 있는 request.getParameter 를 request.setAttribute 로 변경해야 합니다. 형변환 코드도 적용해야 하구요.
+- [3] request.setParameter 대안으로 request.setAttribute 를 사용하지만 BoardC.welcome 도 같이 수정해야 합니다. 테스트 코드때문에 어려운 비즈니스 로직도 수정해야 하는 문제가 생깁니다.
 
-- 절반의 코드인 프레임웍을 만들었으니 이제 나머지 절반인 비즈니스로직을 구현하겠습니다. BoardC 에는 3개의 비즈니스로직이 있지만 그중 게시물의 리스트를 가져오는 메소드인 listContents 를 구현하겠습니다.
-- 웹기반 업무를 구현하다 보면 반복되는 행동이 많습니다. listContents 를 구현하는 것도 비슷합니다. listContents  를 구현하고 브라우져를 열어서 listContents 를 실행하고 결과를 확인하고 수정하는걸 반복합니다.
-- MVC 아키텍처 패턴의 장점은 콘트롤러와 뷰를 분리할 수 있다는 것입니다. 분리가 가능하다는 것은 뷰를 확인하기 위한 브라우져를 사용하지 않아도 컨트롤러를 개발할 수 있다는 의미입니다. 따라서 MVC 의 장점을 살려 listContents 만 실행할 수 있는 프로그램을 만들겠습니다.
 
-#BoardC_test.java : 실행할 수 없는 테스트 코드
+# Box.java
 ```java
-public class BoardC_test {
+package com.code5.fw.web;
+
+import java.io.Serializable;
+
+/**
+ * @author seuk
+ *
+ */
+public abstract class Box implements Serializable {
 
 	/**
-	 * @param args
+	 * 
 	 */
-	public static void main(String[] args) {
+	private static final long serialVersionUID = 1L;
 
-		BoardC boardC = new BoardC();
+	/**
+	 * @param key
+	 * @param object
+	 */
+	public abstract void setAttribute(String key, Object object);
 
-		// HttpServletRequest 는 추상화 클래스로 객체로 생성이 불가능
-		HttpServletRequest request = null;
+	/**
+	 * @param key
+	 * @return
+	 */
+	public abstract Object getAttribute(String key);
 
-		// HttpServletRequest 를 객체로 생성했다 하더라도 setParameter 메소드가 없음
-		request.setParameter("pageNo", "1");
-
-		// setParameter 대신 setAttribute 를 썻지만
-		// 비즈니스를 구현한 코드에는 getParameter 를 사용한다.
-		request.setAttribute("pateNo", "1");
-
-		boardC.listContents(request);
-
-	}
+	/**
+	 * @param key
+	 * @param object
+	 * @return
+	 */
+	public abstract String getParameter(String key);
 
 }
+
 ```
+- 추상화 그림처럼 복잡
 - WAS 나 브라우져 없이 실행히 가능한 프로그램인 BoardC_test 를 만들었습니다.  BoardC_test 에 있는 main 메소드를 호출 boardC.listContents 메소드를 실행할 수 있습니다. 그런데 컴파일조차 안됩니다.
 - HttpServletRequest 는 추상화 클래스로 객체의 생성이 어렵습니다.
 - 사용자가 입력한 값인 pageNo 를 입력할 방법이 없습니다. HttpServletRequest 에 캡슐화된 데이터를 꺼내올 수 있는 getParameter 메소드는 있지만 데이터를 입력하는 메소드가 없습니다.
@@ -114,8 +124,10 @@ public abstract class Box implements Serializable {
 	public abstract String getParameter(String key);
 }
 ```
-- 추상화는 복잡한 대상을 이해할 수 있는 방법을 제공해줍니다. 그리고 쉽게 사용할수 있게 해줍니다. HttpServletRequest 는 복잡하지만 이 클래스를 추상화한 Box 를 만들었습니다.
-- Box 는 단순합니다. 값을 설정하고 값을 가져오는 메소드 3개만 선언합니다.
+- 추상화 그림처럼 단순하게 HttpServletRequest 를 추상화 합니다.
+- Box 는 HttpServletRequest 를 단순하게 사용할 수 있도록 구성한 추상화 클래스입니다.
+- 추상화는 불필요한 부분은 과감하게 제거합니다. HttpServletRequest 에 있는 많은 메소드와 데이터를 제거하고 setAttribute, getAttribute, getParameter 3개의 메소드만 사용한다고 선언합니다.
+
 
 # BoxHttp.java
 ```java
