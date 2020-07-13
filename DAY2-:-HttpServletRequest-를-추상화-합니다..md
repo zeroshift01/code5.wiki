@@ -45,52 +45,6 @@ public class BoardC_test {
 - [2] request.setParameter 메소드가 없습니다. 사용자가 넘겨준 값을 가져오는 request.getParameter 를 제공하지만 사용자가 넘겨준 값을 설정하는 set 메소드가 없습니다. 정보은닉 관점에서 잘 구현된 경우이지만 테스트를 위한 코드에서는 사용자가 넘겨준 값을 설정할 방법이 없습니다.
 - [3] request.setParameter 대안으로 request.setAttribute 를 사용하지만 BoardC.welcome 도 같이 수정해야 합니다. 테스트 코드때문에 어려운 비즈니스 로직도 수정해야 하는 문제가 생깁니다.
 
-
-# Box.java
-```java
-package com.code5.fw.web;
-
-import java.io.Serializable;
-
-/**
- * @author seuk
- *
- */
-public abstract class Box implements Serializable {
-
-	/**
-	 * 
-	 */
-	private static final long serialVersionUID = 1L;
-
-	/**
-	 * @param key
-	 * @param object
-	 */
-	public abstract void setAttribute(String key, Object object);
-
-	/**
-	 * @param key
-	 * @return
-	 */
-	public abstract Object getAttribute(String key);
-
-	/**
-	 * @param key
-	 * @param object
-	 * @return
-	 */
-	public abstract String getParameter(String key);
-
-}
-
-```
-- 추상화 그림처럼 복잡
-- WAS 나 브라우져 없이 실행히 가능한 프로그램인 BoardC_test 를 만들었습니다.  BoardC_test 에 있는 main 메소드를 호출 boardC.listContents 메소드를 실행할 수 있습니다. 그런데 컴파일조차 안됩니다.
-- HttpServletRequest 는 추상화 클래스로 객체의 생성이 어렵습니다.
-- 사용자가 입력한 값인 pageNo 를 입력할 방법이 없습니다. HttpServletRequest 에 캡슐화된 데이터를 꺼내올 수 있는 getParameter 메소드는 있지만 데이터를 입력하는 메소드가 없습니다.
-- 대신 setAttribute 으로 pageNo 를 테스트 코드에 입력하고 비즈니스 로직에서 getAttribute 를 사용해 listContents 를 구현할 수 있겠지만 WAS 환경에서는 동작하지 않습니다.
-
 # Box.java
 ```java
 /**
@@ -124,7 +78,7 @@ public abstract class Box implements Serializable {
 	public abstract String getParameter(String key);
 }
 ```
-- 추상화 그림처럼 단순하게 HttpServletRequest 를 추상화 합니다.
+- 추상화 그림처럼 단순하게 HttpServletRequest 를 추상화 하겠습니다.
 - Box 는 HttpServletRequest 를 단순하게 사용할 수 있도록 구성한 추상화 클래스입니다.
 - 추상화는 불필요한 부분은 과감하게 제거합니다. HttpServletRequest 에 있는 많은 메소드와 데이터를 제거하고 setAttribute, getAttribute, getParameter 3개의 메소드만 사용한다고 선언합니다.
 
@@ -134,6 +88,7 @@ public abstract class Box implements Serializable {
 /**
  * @author seuk
  *
+ *         [1]
  */
 public class BoxHttp extends Box {
 	
@@ -143,14 +98,14 @@ public class BoxHttp extends Box {
 	private static final long serialVersionUID = 1L;
 	
 	/**
-	 * 
+	 * [2]
 	 */
 	private HttpServletRequest request = null;
 
 	/**
 	 * @param request
 	 */
-	public BoxHttp_step01(HttpServletRequest request) {
+	public BoxHttp (HttpServletRequest request) {
 		request = this.request;
 	}
 
@@ -178,16 +133,22 @@ public class BoxHttp extends Box {
 
 }
 ```
-- 추상화 클래스인 Box 를 구현한 BoxHttp 를 만들었습니다. BoxHttp는 HttpServletRequest를 맴버객체로 가지고 있습니다. Box 에서 추상화한 기능을 구현하기 위해 HttpServletRequest 의 기능을 사용합니다.
-- A 에서 B 의 기능을 사용한다는 것을 "A 는 B를 위임한다." 라고 표현합니다. BoxHttp 는 HttpServletRequest 기능을 사용하고 있고 BoxHttp 는 HttpServletRequest 를 위임합니다.
+- [1] 추상화 클래스인 Box 를 실체화 한 BoxHttp 를 만들었습니다. 실체화 했다는 의미는 코드로 구현되어 있는 기능을 사용할 수 있는 형태로 다시 구현했다는 뜻입니다. 추상화 클래스인 HttpServletRequest 처럼 Box 도 추상화 클래스이고 추상화 클래스인 Box 를 사용할 수 있는 코드로 구성한 BoxHttp 를 만듭니다.
+- [2] BoxHttp는 HttpServletRequest를 맴버객체로 가지고 있습니다.
+- A 클래스에서 객체인 B 를 사용할때 "A 는 B를 위임한다." 라고 표현합니다. 클래스인 BoxHttp 는 객체로 생성된 HttpServletRequest 를 멤버 객체로 가지고 있고 기능을 사용하고 객체인 HttpServletRequest 의 기능을 클래스 내부에서 사용합니다. 
 
 # BoxLocal.java
 ```java
+package com.code5.fw.web;
+
+import java.util.HashMap;
+
 /**
  * @author seuk
- *
+ * 
+ *         [1]
  */
-public class BoxLocal extends Box {
+public class BoxLocal_step01 extends Box_step01 {
 
 	/**
 	 * 
@@ -195,7 +156,7 @@ public class BoxLocal extends Box {
 	private static final long serialVersionUID = 1L;
 
 	/**
-	 * 
+	 * [2]
 	 */
 	private HashMap<String, Object> hm = new HashMap<String, Object>();
 
@@ -229,66 +190,27 @@ public class BoxLocal extends Box {
 	}
 
 }
-
 ```
-- BoxHttp 는 HttpServletRequest 구현체가 필요합니다. WAS를 실행하고 브라우져에서 서비스 요청을 해야지 BoxHttp 를 사용할 수 있다는 의미입니다.
-- BoxLocal 은 HttpServletRequest 기능을 대신할 HashMap 을 사용합니다. HashMap 는 컬랙션 객체로 객체를 입력하고 꺼내오는데 사용됩니다. BoxLocal 은 HashMap  기능을 사용해 Box 에서 구현하라고 설정한 3개의 메소드를 완성합니다.
+- BoxHttp 는 HttpServletRequest 를 구현한 객체가 필요합니다. WAS를 실행하고 웹서비스 요청을 해야지 BoxHttp 를 사용할 수 있습니다.
+- [1] 그래서 HttpServletRequest 의 문제점을 해결할 BoxLocal 을 만듭니다.
+- [2] BoxLocal 은 HttpServletRequest 기능을 대신할 HashMap 을 사용합니다. HashMap 는 Key 와 Value 로 구성된 객체 집합을 사용할 수 있는 컬렉션 객체로 HttpServletRequest 에서 제공되는 기능과 유사합니다.
+- WAS 구동 없이 사용할 수 있는 BoxLocal 을 만들고 HttpServletRequest 추상화는 완성 되었습니다. 이제 관련된 코드를 수정합니다.
 
-#BoardC_test.java  : 실행할 수 있는 테스트 코드
+
+# MasterController.java
 ```java
-/**
- * @author seuk
- *
- */
-public class BoardC_test {
+package com.code5.fw.web;
 
-	/**
-	 * @param args
-	 */
-	public static void main(String[] args) {
+import java.io.IOException;
 
-		BoardC boardC = new BoardC();
-		Box box = new BoxLocal();
-		box.put("pageNo", "1");
+import javax.servlet.RequestDispatcher;
+import javax.servlet.ServletException;
+import javax.servlet.http.HttpServlet;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
 
-		boardC.listContents(box);
+import com.code5.biz.board.web.BoardC;
 
-	}
-
-}
-```
-- HttpServletRequest 를 추상화한 Box 를 사용한 테스트 코드입니다. main 함수를 실핼할때 WAS 를 구동하지 않기 때문에 BoxHttp 가 아닌 BoxLocal 을 생성했습니다. 사용자가 입력한 pageNo 를 설정하고 listContents 메소드를 호출해 기능을 확인합니다.
-- WAS 를 가동하지 않아도 브라우져를 열지 않아도 데이터를 입력하지 않아도 테스트는 반복해서 할 수 있습니다.
-
-#BoardC.java
-```java
-/**
- * @author seuk
- *
- */
-public class BoardC {
-
-	/**
-	 * @param request
-	 * @return
-	 */
-	public String listContents(Box box) {
-
-		String pageNo = box.s("pageNo");
-
-		BoardD dao = new BoardD();
-		List<Map<String, String>> listContents = dao.listContents(pageNo);
-		box.put("listContents", listContents);
-
-		return "/board/listContents.jsp";
-	}
-
-}
-```
-- 비즈니스로직이 있는 listContents 입니다. 파라메터를 Box 로 교체했고 box.s 를 이용 pageNo를 가져왔습니다. (box.s 메소드는 이후에 설명합니다.)
-
-#MasterController.java
-```java
 /**
  * @author seuk
  *
@@ -304,30 +226,13 @@ public class MasterController extends HttpServlet {
 	protected void service(HttpServletRequest request, HttpServletResponse response)
 			throws ServletException, IOException {
 
-		String pathInfo = request.getPathInfo().substring(1);
-		String mode = request.getParameter("mode");
-		String jsp = "error.jsp";
-
+		// [1]
 		Box box = new BoxHttp(request);
+		request.setAttribute("com.code5.fw.web.Box", box);
 
-		if ("BoardC".equals(pathInfo)) {
+		BoardC boardC = new BoardC();
 
-			BoardC boardC = new BoardC();
-
-			if ("listContents".equals(mode)) {
-
-				jsp = boardC.listContents(box);
-
-			} else if ("loadContent".equals(mode)) {
-
-				// jsp = boardC.loadContent(request);
-
-			} else if ("saveContent".equals(mode)) {
-
-				// jsp = boardC.saveContent(request);
-
-			}
-		}
+		String jsp = boardC.welcome(box);
 
 		RequestDispatcher dispatcher = request.getRequestDispatcher(jsp);
 		dispatcher.forward(request, response);
@@ -336,7 +241,90 @@ public class MasterController extends HttpServlet {
 
 }
 ```
-- BoxLocal 으로 비즈니스로직이 잘 수행된것을 확인했으니 WAS 환경에서도 잘 되도록 수정합니다.
+
+# BoardC.java
+```java
+package com.code5.biz.board.web;
+
+import com.code5.fw.web.Box;
+
+/**
+ * @author seuk
+ *
+ */
+public class BoardC {
+
+	/**
+	 * @param box
+	 * @return
+	 *         [2]
+	 */
+	public String welcome(Box box) {
+
+		String name = box.getParameter("name");
+
+		String ret = "welcome:" + name;
+
+		box.setAttribute("ret", ret);
+
+		return "/biz/board/welcome.jsp";
+	}
+
+}
+```
+
+# welcome.jsp
+```jsp
+<%@ page contentType="text/html; charset=UTF-8"%>
+<%
+
+	// [3]
+	Box box = (Box) request.getAttribute("com.code5.fw.web.Box");
+
+	String ret = (String) request.getAttribute("ret");
+
+	out.println(ret);
+%>
+```
+- [1] MasterController 는 WAS 에서 생성된 HttpServletRequest 객체를 service 메소드로 전달받을 수 있는 클래스입니다. 전달받은 객체를 Box 로 추상화 하는 코드가 추가됩니다. 추상화된 Box 객체는 컨트롤러와 뷰에 전달됩니다.
+- [2] 컨트롤러 관련 코드도 수정됩니다.
+- [3] 뷰에서도 추상화된 Box 를 사용 가능합니다.
+
+# BoardC_test.java
+```java
+package com.code5.biz.board.web;
+
+import com.code5.fw.web.Box;
+import com.code5.fw.web.BoxLocal;
+
+/**
+ * @author seuk
+ *
+ */
+public class BoardC_test {
+
+	/**
+	 * @param args
+	 */
+	public static void main(String[] args) {
+
+		Box box = new BoxLocal();
+
+		// [1]
+		box.setAttribute("name", "hello world!");
+
+		BoardC boardC = new BoardC();
+
+		boardC.welcome(box);
+
+	}
+
+}
+```
+- 이제 추상화가 필요했던 테스트코드를 수정합니다.
+- [1] 사용할 수 없었던 
+
+- 추상화
 - MasterController.service 메소드에서 BoxHttp 객체를 생성합니다. 생성한 객체는 Box 로 추상화 하고 서브콘트롤러에 사용할 수 있도록 전달해줍니다.
 - Box 를 추상화 하고 BoxHttp, BoxLocal 를 구현 WAS 의 유무에 상관 없이 서브콘트롤러를 실행할 수 있게 되었습니다.
 - 그리고 HttpServletRequest 의 복잡한 기능중 필요한것만 사용할 수 있게 프레임워크에서 관리됩니다. 개발자는 HttpServletRequest 를 신경쓰지 않고 비즈니스로직에만 집중할 수 있게 되었습니다.
