@@ -1,9 +1,14 @@
-- 관점지향프로그램(AOP)은 프로그램을 간결하게 해줍니다. 
-- 횡단관점인 로그, 트랜젝션, 그리고 데이터를 종단관점과 분리 사용할 수 있게 해줍니다.
-- 이번장에는 AOP 를 적용해봅니다.
+AOP(관점지향프로그래밍)은 트렌젝션, 인증, 로그등 반복되는 코드를 신경쓰지 않아도 사용할 수 있도록 하는 프로그램 기법입니다. 그중 스프링 프레임워크에서 구현된 AOP 를 많이 사용합니다. AOP 를 잘 사용하다가 개념이 궁금해 내용을 검색으로 내용을 확인하지만 어노테이션, 의존성등 용어가 어려워 금방 포기합니다.
+사실 AOP 개념은 단순합니다. String 객체의 기능을 모은 Util 클래스도 AOP 가 적용된 코드이고 비즈니스 로직이 반복되는 핵심 로직을 분리한것도 AOP 개념이 적용되었습니다. 단지 AOP 가 적용된 모듈을 제한된 환경이 아닌 누구나 사용할 수 있게 Aspect, Target, JointPoint 등의 개념과 구현방법이 생겼을 뿐입니다.
 
-#Box.java
+이번 DAY3 에서는 어렵게만 느껴졌던 AOP 를 쉽게 구현하겠습니다.
+
+# Box.java
 ```java
+package com.code5.fw.web;
+
+import java.io.Serializable;
+
 /**
  * @author seuk
  *
@@ -11,15 +16,27 @@
 public abstract class Box implements Serializable {
 
 	/**
-	 * 
+	 * [1]
 	 */
 	private static ThreadLocal<Box> TL = new ThreadLocal<Box>();
 
 	/**
 	 * @param box
+	 * 
+	 *            [2]
 	 */
-	public static Box_step01 getThread() {
-		return TL.get();
+	public static Box getThread() {
+
+		Box box = TL.get();
+
+		// [3]
+
+		if (box != null) {
+			return box;
+		}
+		box = new BoxLocal();
+		setThread(box);
+		return box;
 	}
 
 	/**
@@ -36,8 +53,17 @@ public abstract class Box implements Serializable {
 		TL.remove();
 	}
 ```
-- ThreadLocal 은 쓰레드가 실행되는 동안 필요한 전역객체를 제공하는 클래스입니다.
-- WAS 는 하나의 프로세스로 실행되지만 요청은 멀티쓰레드로 처리합니다. 동시사용자의 요청을 프로세스가 가지고 있는 쓰레드그룹중 하나에 할당하고 쓰레드를 통해 실행합니다.
+- WAS 는 사용자의 요청을 하나씩 처리하지 않고 여러개의 쓰레드를 미리 생성해 사용자의 요청을 동시에 처리하는 멀티쓰레드를 사용합니다. 그런데 멀티쓰레드는 하나의 자료를 2개이상의 쓰레드가 관리하게 되어 일관성,무결성이 위배되는 동시성 문제가 발생할 수 있습니다.
+- 동시성 문제는 보통 전역 객체, 전역 변수를 사용할때 발생 하고 웹프로그램은 전역 객체,변수를 사용을 금지하고 있는데 전역 객체/변수를 사용하지 않으면 객체간 기능을 호출할때 필요한 객체/변수를 파라메터로 전달하는 불편함이 생깁니다.
+- DAY2 에서 Box 로 HttpServletRequest 추상화를 했습니다. 하지만 Box 를 비즈니스 로직에 파라메터로 전달해야 하는 불편함은 그대로인 것처럼 전역 객체가 금지된 웹프로그램은 코드가 불편하고 불편한 만큼 코드가 복잡해 집니다.
+- AOP 구현의 핵심은 로그, 트렌젝션, 인증정보등 횡단관점의 기능을 종단관점의 비즈니스 로직에 코드 수정 없이 제공할 방법을 찾는 것입니다. AOP 가 적용된 코드가 어떤 형태이던지 기존 코드의 틀은 변경하지 않고 AOP 모듈을 가져와 사용해야 합니다.
+- 그래서 AOP 구현을 위해 ThreadLocal 를 사용합니다. ThreadLocal 쓰레드가 실행되는 동안 필요한 전역 객체를 안전하게 제공하는 클래스입니다.
+- [1] ThreadLocal 을 사용하기 위해 static 으로 객체를 생성햇습니다. static 은 객체가 한번만 생성되고 재사용 된다는 의미입니다. 전역 객체/변수를 생성할때 사용하는데 멀티스레드의 공유를 위해 ThreadLocal 를 전역 객체로 선언합니다.
+- [2] AOP 를 위한 메소드입니다. getThread 는 static 메소드 입니다. AOP 가 필요한 코드가 어떤 형태이던지 getThread 메소드를 사용할 수 있습니다. ThreadLocal 저장된 Box 객체를 getThread 꺼내와 사용할 수 있게 해줍니다.
+
+- 멀티쓰레드 문제점은 동시성 문제입니다. 어려운 개념이기는 한데 전역객체는
+
+멀티쓰레드로 처 처리합니다. 동시사용자의 요청을 프로세스가 가지고 있는 쓰레드그룹중 하나에 할당하고 쓰레드를 통해 실행합니다.
 - ThreadLocal 는 전역객체의 문제점인 동시성문제를 해결해줍니다.
 - ThreadLocal 관리를 위해 ThreadLocal 을 static 으로 생성하고 setThread, removeThread 그리고 getThread 를 구현합니다. 
 - 정보은닉을 위해 setThread, removeThread 는 디폴트접근설정을 했습니다.
