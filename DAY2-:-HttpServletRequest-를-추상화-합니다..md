@@ -80,7 +80,7 @@ public abstract class Box implements Serializable {
 ```
 - 추상화 그림처럼 단순하게 HttpServletRequest 를 추상화 하겠습니다.
 - Box 는 HttpServletRequest 를 단순하게 사용할 수 있도록 구성한 추상화 클래스입니다.
-- 추상화는 불필요한 부분은 과감하게 제거합니다. HttpServletRequest 에 있는 많은 메소드와 데이터를 제거하고 setAttribute, getAttribute, getParameter 3개의 메소드만 사용한다고 선언합니다.
+- 추상화는 불필요한 부분은 과감하게 제거합니다. HttpServletRequest 에 있는 많은 메소드와 데이터를 제거하고 setAttribute, getAttribute, getParameter 3개의 메소드만 사용가능하게 제한 합니다.
 
 
 # BoxHttp.java
@@ -287,8 +287,8 @@ public class BoardC {
 %>
 ```
 - [1] MasterController 는 WAS 에서 생성된 HttpServletRequest 객체를 service 메소드로 전달받을 수 있는 클래스입니다. 전달받은 객체를 Box 로 추상화 하는 코드가 추가됩니다. 추상화된 Box 객체는 컨트롤러와 뷰에 전달됩니다.
-- [2] 컨트롤러 관련 코드도 수정됩니다.
-- [3] 뷰에서도 추상화된 Box 를 사용 가능합니다.
+- [2] 컨트롤러 관련 코드도 수정합니다.
+- [3] 뷰에서도 추상화된 Box 를 사용 가능하도록 코드를 수정합니다.
 
 # BoardC_test.java
 ```java
@@ -322,14 +322,16 @@ public class BoardC_test {
 }
 ```
 - 이제 추상화가 필요했던 테스트코드를 수정합니다.
-- [1] 사용할 수 없었던 
+- [1] 사용할 수 없었던 HttpServletRequest 를 제거하고 BoxLocal 을 사용합니다. BoxLocal 은 BoxHttp 와 기능은 똑같지만 내부 처리는 다릅니다. 추상화는 개발자가 내부 처리 흐름을 신경쓰지 않아도 사용을 쉽게 해줍니다. BoxLocal, BoxHttp 의 구현코드는 다르지만 Box 로 추상화 한 코드는 똑같이 사용할 수 있게 해줍니다.
+- 똑같이 사용할 수 있다는 의미는 MasterController 에서 호출하나 BoardC_test 를 실행시켜도 비즈니스 로직인 BoardC.welcome 은 똑같은 기능을 수행한다는 뜻입니다.
 
-- 추상화
-- MasterController.service 메소드에서 BoxHttp 객체를 생성합니다. 생성한 객체는 Box 로 추상화 하고 서브콘트롤러에 사용할 수 있도록 전달해줍니다.
-- Box 를 추상화 하고 BoxHttp, BoxLocal 를 구현 WAS 의 유무에 상관 없이 서브콘트롤러를 실행할 수 있게 되었습니다.
-- 그리고 HttpServletRequest 의 복잡한 기능중 필요한것만 사용할 수 있게 프레임워크에서 관리됩니다. 개발자는 HttpServletRequest 를 신경쓰지 않고 비즈니스로직에만 집중할 수 있게 되었습니다.
+# DAY2 마무리
+- 추상화는 코드를 쉽게 해줍니다. 추상화가 적용된 모듈은 사용을 간결하게 해줍니다. 그리고 추상화가 적용된 모듈이 변경되더라도 그 모듈을 사용해 개발한 코드를 수정하지 않아도 됩니다.
+- Box 는 비즈니스 로직인 BoardC.welcome 사용을 유연하게 해줬습니다. WAS, 테스트 코드에 상관없이 BoardC.welcome 를 호출 결과를 확인할 수 있습니다.
+- 추상화는 신중하게 해야 합니다. 리펙토링이 어려운 환경에서 추상화는 어렵습니다. HttpServletRequest 를 Box 로 추상화 할때 모든 관련 코드를 수정했던 것처럼 동료 개발자, 팀 리더와 충분하게 이야기 해야 합니다.
+- Box 는 프레임워크의 또 다른 핵심 모듈입니다. 그래서 미리 기능을 개선하겠습니다.
 
-# Box.java : 개션된 String 관리
+# Box.java
 ```
 /**
  * @author seuk
@@ -427,6 +429,3 @@ Object getAttribute(String key) {
 ```
 - HttpServletRequest String 을 가져오는 메소드는 2가지가 있습니다. 브라우져에서 전달한 값을 가져오는 getParameter 와 비즈니스로직에서 설정한 값을 가져오는 getAttribute 가 있습니다. HttpServletRequest 를 가지고 프로그램을 하다보면 getParameter 와 getAttribute 값중 어느걸 사용해야 할지 햇갈리는 경우가 있습니다. 로직이 복잡해질 수록 확인이 여럽고 오류의 원인이 되기도 합니다. 
 - BoxHttp.getAttribute 는 getParameter 와 getAttribute 가 동시에 있는 문제를 해결합니다. 가장 먼저 getAttribute 에 객체를 가져오고 없으면 getParameter 에 있는 String 객체를 가져옵니다. getAttribute 를 먼저 한 이유는 사용자가 넘겨준 데이터보다 비즈니스로직에서 결정한 데이터를 우선한다는 의미입니다.
-
-#DAY2 
-Box 를 사용하는 개발자는 구현한 비즈니스로직을 WAS 또는 테스트코드에 상관없이 실행할 수 있습니다. 웹서비스를 위해 구현한 비즈니스로직을 배치프로그램등에 그대로 호출해 사용할 수도 있습니다. 이처럼 추상화는 복잡한 기능을 단순하게 사용할 수 있는 방법을 제공해줍니다.
