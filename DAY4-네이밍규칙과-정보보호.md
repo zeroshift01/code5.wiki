@@ -101,8 +101,12 @@ public class Comm002 {
 - [2][3] 비즈니스 로직이 있는 BoardC 클래스와 welcome() 메소드는 Comm002, comm00201 로 이름을 변경했습니다.
 - [4] jsp 를 WEB-INF 밑으로 이동시켰습니다. 관리되기 쉽도록 같은 패키지(디렉토리) 위치에 이동시켰습니다.
 
+
+
 ![](https://postfiles.pstatic.net/MjAyMDA3MTRfMjgw/MDAxNTk0NjkzMjQyNzY2.RQf6jQ5QqR0qNWwSBeN5p-B_qxy6X8lVZDicq1xIvtgg.HwttleRqNHRHjHckyIViTWHKIul_Xy7YSvIXxSGJvwMg.PNG.skmpro/image.png?type=w966)
 - 비즈니스 로직의 그룹명과 일련번호로 리펙토링 한 서비스를 호출했습니다. 메소드는 서비스명으로 사용될 수 있고 서비스 명으로 컨트롤러 메소드 그리고 jsp 이름까지 한번에 알 수 있습니다.
+
+
 
 ![](https://postfiles.pstatic.net/MjAyMDA3MTRfNTUg/MDAxNTk0NjkzMzkxMzky.0uUHQtm747ARyax8bxX7RIT-ZGz81vV602DT_CwZ1qUg._RqPLQPeQs9Kg2Bxeh-_RP93r3MAkmxqWWeN7UM9O4Qg.PNG.skmpro/image.png?type=w966)
 - 보안 디렉토리로 이동 후 인터넷을 통한 뷰 호출이 차단되었습니다. 자원의 외부 공격에 안전해지고 동시에 컨트롤러와 같이 관리하기도 편해졌습니다.
