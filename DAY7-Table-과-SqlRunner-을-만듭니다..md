@@ -429,7 +429,7 @@ public class Table_test extends TestCase {
 	}
 }
 ```
-- Table 클래스의 사용방법을 알기 위해 Table 클래스를 만들때 사용했던 테스트 코드를 보여 드립니다. 테스트 코드를 먼저 만들고 Table 클래스를 만들었습니다. 테스트 코드는 Table 클래스가 변경될때 발생되는 파급효과를 줄여주고 Table 클래스를 디버깅 할 수 있는 실행도구가 됩니다.
+- Table 클래스의 사용방법을 알기 위해 Table 클래스를 만들때 사용했던 테스트 코드를 보여 드립니다. 테스트 코드를 먼저 만들고 Table 클래스를 만들었습니다. 테스트 코드는 Table 클래스가 변경될때 발생되는 파급효과를 알게 해주고 Table 클래스를 디버깅 할 수 있는 실행도구가 됩니다.
 
 # SqlRunner.java
 ```java
@@ -452,8 +452,6 @@ class SqlRunner {
 
 	/**
 	 * 
-	 * [1]
-	 * 
 	 * @param transaction
 	 * @param SQL
 	 * @return
@@ -475,8 +473,6 @@ class SqlRunner {
 	}
 
 	/**
-	 * 
-	 * [2]
 	 * 
 	 * @param sql
 	 * @return
@@ -517,9 +513,6 @@ class SqlRunner {
 
 	/**
 	 * 
-	 * 
-	 * [3]
-	 * 
 	 * @param sql
 	 * @return
 	 * 
@@ -539,7 +532,7 @@ class SqlRunner {
 	}
 
 	/**
-	 * [4]
+	 * [1]
 	 */
 	public Table getTable(Transaction transaction, Box box, String FORM_NO) throws SQLException {
 
@@ -589,7 +582,7 @@ class SqlRunner {
 	}
 
 	/**
-	 * [5]
+	 * [2]
 	 */
 	public int executeSql(Transaction transaction, Box box, String FORM_NO) throws SQLException {
 
@@ -613,11 +606,17 @@ class SqlRunner {
 
 }
 ```
-- 사실 Table 클래스는 지금 만들 SQLRunner 클래스를 위해 먼저 만들었습니다. 비즈니스로직은 DBMS 가 없이는 구현이 불가능하고 DBMS 는 SQL 을 사용해 데이터가 제어됩니다. Table 클래스는 조회 SQL 결과를 어렵게 컬랙션객체로 사용하지 않기 위해 만들었습니다. 
-- SQLRunner 클래스의 입력/수정/삭제를 수행하는 executeSql 과 테이블형태의 데이터를 가져오는 getTable로 구성됩니다. 
-- SQL 은 FRAME_SQL 이라는 테이블에 저장되어 있습니다. 파라메터로 넘긴 KEY 를 가지고 SQL 을 DB 에 읽어옵니다. 이후 읽어온 SQL 은 바인드변수를 처리할 수 있는 형태로 가공되고 같이 전달된 파라메터를 설정해 SQL 을 수행합니다.
-- SQL 은 개발자의 코드와 분리되어 있습니다. 이런 유연함은 SQL 의 수정비용이 개발자의 코드까지 가는걸 차단합니다.
+- SQL 의 결과를 받아올 수 있는 Table 을 만들었으니 SQL 을 실행할 클래스를 만듭니다.
+- SQLRunner 은 2개의 public 메소드인 getTable(), executeSql() 가지고 있습니다.
+- [1] SELECT SQL 을 실행하고 결과를 Table 객체로 반환합니다.
+- [2] SELECT 를 제외한 나머지 INSERT, UPDATE, DELETE SQL 을 실행하고 수행 갯 수를 반환합니다.
+- [1] [2] SELECT, INESRT, UPDATE, DELETE 를 줄여 CRUD 라고 합니다. CRUD SQL 은 FRAME_SQL 테이블에 저장되어 있습니다. Connection 를 사용가능하게 하는 Transaction, SQL 작성에 필요한 데이터를 담고 있는 Box , 그리고 SQL 문을 FRAME_SQL 에서 꺼내올 수 있는 String 이 필요합니다.
+- SQLRunner 의 나머지 메소드는 테스트 코드에서 수행하기 위해서 private 이 아닌 디폴트 접근자로 선언했습니다. 같은 패키지에 있는 테스트 코드만이 SQLRunner 클래스의 디폴트 메소드에 접근 가능합니다.
+- SQLRunner 는 SQL 실행시 바인드 변수를 사용하는 PreparedStatement 만 사용합니다. PreparedStatement 는 DBMS 의 하드파싱 문제를 해결하고 Sql Injection 을 방어하는 역할을 합니다.
+- PreparedStatement 문제점은 디버깅이 어렵다는데 있습니다. 바인드 변수(String 객체) 와 바인드 변수로 구성된 SQL 이 따로 관리되다 보니 SQL 오류가 발생했을때 바인드 변수 문제인지 SQL 문제인지 알 기 어렵습니다. SQLRunner 는 이런 문제를 해결합니다. 바인드 변수와 SQL 이 수행 될때 수행되는 SQL 을 만들어 출력합니다.
+- 지금 SQLRunner 는 기본 기능만 구현되어 있습니다. 실제 제가 사용하는 SQLRunner 는 이보다 더 많은 기능이 있습니다. 하지만 SQLRunner 근본 원리인 SQL 과 실행의 분리는 똑같습니다. SQL 은 자주 변경됩니다. 운영중에도 변경될 수 있습니다. SQL 변경되더라도 SQL 을 사용하는 코드는 변경되지 않아도 됩니다. 바로 이점이 SQLRunner 가 사용되는 이유입니다.
 
+# Sql.java
 ```java
 package com.code5.fw.db;
 
@@ -631,18 +630,10 @@ import com.code5.fw.web.TransactionContext;
  * @author seuk
  *
  */
-/**
- * @author seuk
- *
- */
-/**
- * @author seuk
- *
- */
 public class Sql {
 
 	/**
-	 * 
+	 * [1]
 	 */
 	private SqlRunner sqlRunner = new SqlRunner();
 
@@ -659,6 +650,9 @@ public class Sql {
 	}
 
 	/**
+	 * 
+	 * [2]
+	 * 
 	 * @return
 	 */
 	public static Sql getSql() {
@@ -666,6 +660,9 @@ public class Sql {
 	}
 
 	/**
+	 * 
+	 * [3]
+	 * 
 	 * @param FORM_NO
 	 * @return
 	 * @throws SQLException
@@ -679,6 +676,9 @@ public class Sql {
 	}
 
 	/**
+	 * 
+	 * [4]
+	 * 
 	 * @param FORM_NO
 	 * @return
 	 * @throws SQLException
@@ -691,145 +691,11 @@ public class Sql {
 	}
 
 }
-
 ```
-- SQL 을 제어하는 SQLRunner 과 이를 사용하는 코드간 결합도를 낮추기 위해 Sql 클래스를 만들었습니다. Sql 클래스는 싱글톤 클래스이고  SQLRunner를 맴버객체로 가지고 있습니다. SQLRunner 의 기능을 사용하면서 외부에는 SQLRunner 를 감추는 역할을 합니다.
-- 또한 AOP 개념이 적용된 Transaction, Box 를 개발자가 신경쓰지 않아도 사용할 수 있게 합니다.
-
-```java
-package com.code5.fw.web;
-
-import java.sql.SQLException;
-
-import com.code5.fw.db.Sql;
-
-/**
- * @author seuk
- *
- */
-public class MasterControllerD {
-
-	/**
-	 * 
-	 */
-	private static String FORM_NO_01 = "MASTERCONTROLLERD_01";
-
-	/**
-	 * 
-	 */
-	private static String FORM_NO_02 = "MASTERCONTROLLERD_02";
-
-	/**
-	 * @return
-	 * @throws SQLException
-	 */
-	Box getSubController(String URL) throws SQLException {
-
-		Box box = Box.getThread();
-		box.put("URL", URL);
-
-		Sql sql = Sql.getSql();
-
-		return sql.getTable(FORM_NO_01).getBox(0);
-
-	}
-
-	/**
-	 * @param key
-	 * @return
-	 * @throws Exception
-	 */
-	Box getJspByKey(String KEY) throws SQLException {
-
-		Box box = Box.getThread();
-
-		box.put("KEY", KEY);
-
-		Sql sql = Sql.getSql();
-
-		return sql.getTable(FORM_NO_02).getBox(0);
-	}
-
-}
-
-```
-```java
-package com.code5.biz.comm001;
-
-import java.sql.SQLException;
-
-import com.code5.fw.data.Table;
-import com.code5.fw.db.Sql;
-import com.code5.fw.web.Box;
-
-/**
- * @author seuk
- * 
- *         게시판
- *
- */
-public class Comm001D {
-
-	/**
-	 * 
-	 */
-	private Sql sql = Sql.getSql();
-
-	/**
-	 * 
-	 */
-	private static String FORM_NO_01 = "COMM001D_01";
-
-	/**
-	 * 
-	 */
-	private static String FORM_NO_02 = "COMM001D_02";
-
-	/**
-	 * 
-	 */
-	private static String FORM_NO_03 = "COMM001D_03";
-
-	/**
-	 * @return
-	 */
-	Table comm00101() throws SQLException {
-
-		return sql.getTable(FORM_NO_01);
-	}
-
-	/**
-	 * @return
-	 * @throws SQLException
-	 */
-	Box comm00102() throws SQLException {
-		return sql.getTable(FORM_NO_02).getBox();
-	}
-
-	/**
-	 * @throws SQLException
-	 */
-	int comm00103() throws SQLException {
-		return sql.executeSql(FORM_NO_03);
-	}
-}
-
-```
-- SQL 의 결과를 받아올 수 있는 Table 을 만들었으니 SQL 을 실행할 클래스를 만듭니다.
-- SQLRunner 은 2개의 public 메소드인 getTable(), executeSql() 가지고 있습니다.
-- [1] SELECT SQL 을 실행하고 결과를 Table 객체로 반환합니다.
-- [2] SELECT 를 제외한 나머지 INSERT, UPDATE, DELETE SQL 을 실행하고 수행 갯 수를 반환합니다.
-- [1] [2] SELECT, INESRT, UPDATE, DELETE 를 줄여 CRUD 라고 합니다. CRUD SQL 은 FRAME_SQL 테이블에 저장되어 있습니다. Connection 를 사용가능하게 하는 Transaction, SQL 작성에 필요한 데이터를 담고 있는 Box , 그리고 SQL 문을 FRAME_SQL 에서 꺼내올 수 있는 String 이 필요합니다.
-- SQLRunner 의 나머지 메소드는 테스트 코드에서 수행하기 위해서 private 이 아닌 디폴트 접근자로 선언했습니다. 같은 패키지에 있는 테스트 코드만이 SQLRunner 클래스의 디폴트 메소드에 접근 가능합니다.
-- SQLRunner 는 SQL 실행시 바인드 변수를 사용하는 PreparedStatement 만 사용합니다. PreparedStatement 는 DBMS 의 하드파싱 문제를 해결하고 Sql Injection 을 방어하는 역할을 합니다.
-- PreparedStatement 문제점은 디버깅이 어렵다는데 있습니다. 바인드 변수(String 객체) 와 바인드 변수로 구성된 SQL 이 따로 관리되다 보니 SQL 오류가 발생했을때 바인드 변수 문제인지 SQL 문제인지 알 기 어렵습니다. SQLRunner 는 이런 문제를 해결합니다. 바인드 변수와 SQL 이 수행 될때 수행되는 SQL 을 만들어 출력합니다.
-- 지금 SQLRunner 는 기본 기능만 구현되어 있습니다. 실제 제가 사용하는 SQLRunner 는 이보다 더 많은 기능이 있습니다. 하지만 SQLRunner 근본 원리인 SQL 과 실행의 분리는 동일합니다.
-
-```SQL
-여기에 관련 SQL 이 들어감
-```
-- SQL 을 쉽게 사용할 수 있는 Table 과 Sql 을 만들었으니 비즈니스 로직을 수정합니다.
-- 비즈니스로직에 필요한 SQL 을 작성하고 수행만 하면 됩니다. 그리고 SQL 의 commit 과 rollback 은 신경쓰지 않아도 TransactionContext 와  MasterController 에서 제어를 해줍니다. 
+- SqlRunner 를 쉽게 사용할 수 있도록 AOP 개념을 적용합니다.
+- [1] Sql 클래스는 SqlRunner 를 맴버객체로 가지고 있습니다. SqlRunner 기능을 외부에 감추고 Sql 클래스에서 포장해 제공합니다. 이런 코드는 SqlRunner 와 개발자의 코드 결합도를 낮추는 역할을 합니다.
+- [2] Sql 은 싱글톤 패턴입니다. WAS 또는 배치프로그램에서 단 하나의 객체만 생성됩니다.
+- [3] [4] SqlRunner 클래스의 getTable(), executeSql() 메소드 사용을 위해선 3개의 객체를 파라메터로 전달해야 합니다. Sql 클래스는 이런 복잡함을 줄이기 위해 AOP 개념이 적용된 횡단관점의 Transaction, Box 를 ThreadLocal 에 꺼내 전달합니다. 
 
 
 - AOP 는 개발자가 비즈니스로직의 구현에만 집중할 수 있도록 횡단관점의 기능을 자동화 해줍니다. 데이터, 트랜젝션, 인증, 보안 등의 기능은 프레임워크의 기능으로 흡수하고 구현해 개발자에게 제공합니다.
