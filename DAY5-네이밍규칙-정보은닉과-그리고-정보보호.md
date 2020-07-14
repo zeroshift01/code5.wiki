@@ -55,11 +55,9 @@ java 는 카멜표기를 사용하고 있고 클레스의 이름과 메소드를
 
 WAS 는 WEB-INF 디렉토리를 관리합니다. WAS가 수행될때 필요한 자원인 class, jar, properties 등의 파일을 모아둔 디렉토리로 인터넷을 통해 접근이 불가능 합니다. 그래서 다른 말로 WEB-INF는 보안디렉토리의 역할을 한다고 합니다.
 
-![](https://postfiles.pstatic.net/MjAyMDA3MTRfODYg/MDAxNTk0NjkxNTQ2NjMx.ZnkJn4LTkE0nuedZTGrVAQU8bIJf3Fy8upx8riKQnscg.WyQfAWGoZWfauEUpbERASl0Qs58L0dyU_fU0Tu4Y7fcg.PNG.skmpro/image.png?type=w966)
-
-위 오류는 MVC 패턴중 뷰를 직접 호출한 결과입니다.  주소창에 jsp 가 있는 상대 경로를 입력하면 볼 수 있습니다. 일반적인 사용자에게는 관심이 없지만 해커입장에서는 WAS 공격에 사용될 수 있는 정보를 획득할 수 있습니다.
-
-MVC 패턴에서 뷰는 컨트롤러 실행후 호출되어야 합니다. 비즈니스 로직은 콘트롤러에서 잘 구현될 수 있고 뷰인 잘 수행된 결과를 jsp 를 통해 사용자에게 제공됩니다. 따라서 jsp 를 직접 호출하는 것을 방지해야 합니다.
+![](https://postfiles.pstatic.net/MjAyMDA3MTRfMTg5/MDAxNTk0NjkzMzc0ODU1.WpB9vWLMxsTT0aZ8N8RsKpFPWQ7p7Q7z9zeSQGthP2Eg.hVoMCgg8Y92-dTwX8jhX5EEmVAjxDkvSJMJIQUmBXncg.PNG.skmpro/image.png?type=w966)
+- 위 오류는 MVC 패턴중 뷰를 직접 호출한 결과입니다.  주소창에 jsp 가 있는 상대 경로를 입력하면 볼 수 있습니다. 일반적인 사용자에게는 관심이 없지만 해커입장에서는 WAS 공격에 사용될 수 있는 정보를 획득할 수 있습니다.
+- MVC 패턴에서 뷰는 컨트롤러 실행후 호출되어야 합니다. 비즈니스 로직은 콘트롤러에서 잘 구현될 수 있고 뷰인 잘 수행된 결과를 jsp 를 통해 사용자에게 제공됩니다. 따라서 jsp 를 직접 호출하는 것을 방지해야 합니다.
 
 
 ![](https://postfiles.pstatic.net/MjAyMDA3MTRfMTUz/MDAxNTk0NjkyNjk0MTI1.HQm4UbIM_yJYu1fOxUfIHsTkSmOM-jnpF6HVEAFFDo0g.eelsWzqwWAcBgXOUWZGO35ImeXPZHW2IShogH-87UDQg.PNG.skmpro/image.png?type=w966)
@@ -94,47 +92,17 @@ public class Comm002 {
 		box.put("ret", ret);
 
 		// [4]
-		return "/WEB-INF/classes/com/code5/biz/comm002/comm00201.jsp";
+		return "/WEB-INF/classes/com/code5/biz/comm002/jsp/comm00201.jsp";
 	}
-
 }
 ```
-- 앞서 이야기한 네이밍규칙 변경과 뷰 역할을 하는 jsp 의 위치변경을 동시에 했습니다.
-- [1] 업무의 묶음과 일련번호를 적용한 패키지 입니다. 하나의 패키지에는 한 의미의 콘트로러만 있습니다.
-- [2][3] 비즈니스 로직이 있는 BoardC 클래스와 welcome() 메소드는 Comm002, comm00201 로 변경했습니다.
+- 네이밍규칙 변경과 jsp 의 위치변경을 동시에 합니다.
+- [1] 업무의 묶음과 일련번호를 적용한 패키지 입니다. 하나의 패키지는 하나의 컨트롤러와 그 컨트롤러가 사용하는 자원이 위치합니다.
+- [2][3] 비즈니스 로직이 있는 BoardC 클래스와 welcome() 메소드는 Comm002, comm00201 로 이름을 변경했습니다.
 - [4] jsp 를 WEB-INF 밑으로 이동시켰습니다. 관리되기 쉽도록 같은 패키지(디렉토리) 위치에 이동시켰습니다.
 
+![](https://postfiles.pstatic.net/MjAyMDA3MTRfMjgw/MDAxNTk0NjkzMjQyNzY2.RQf6jQ5QqR0qNWwSBeN5p-B_qxy6X8lVZDicq1xIvtgg.HwttleRqNHRHjHckyIViTWHKIul_Xy7YSvIXxSGJvwMg.PNG.skmpro/image.png?type=w966)
+- 비즈니스 로직의 그룹명과 일련번호로 리펙토링 한 서비스를 호출했습니다. 메소드는 서비스명으로 사용될 수 있고 서비스 명으로 컨트롤러 메소드 그리고 jsp 이름까지 한번에 알 수 있습니다.
 
-BoardC, InformationC 는 공통기능이기 때문에 comm의 접두어를 사용하고 Comm001, Comm002 로 이름을 바꾸겠습니다. 그리고 각각의 메소드도 고민 없이 comm00101, comm00102 로 변경하겠습니다. 메소드수행후 호출할 jsp 도 jsp 의 위치가 아닌 key 로 단순하게 표현하겠습니다. 업무를 표현할때 loadContent 가 아닌 comm00101 로 표현합니다. comm00101 의 클래스는 Comm001 이고 comm00101.jsp 를 사용할수도 있음을 알게 됩니다.
-물론 일련번호로 표현할때 문제점은 있습니다. 개발자 입장에서 comm00101 라는 단어를 봤을때 comm00101 의 코드를 열어봐야 한다는 것입니다. 하지만 해당 단점은 장점이 될 수 있습니다. 많은 프로그램은 이름과 다르게 구현되는 경우가 있습니다. 동작하는 코드를 통한 프로그램 개발은 코드의 외부가 아닌 내부를 확인 코드의 흐름을 개발자가 알고 있으야 합니다. 따라서 일련번호로 표현되는 메소드, 클래스는 코드를 열어보고 학습을 하는 과정이 필요하고 학습을 통해 일련번호와 업무가 익숙해지면 됩니다. 
-
-
-#정보은닉
-겍치지향은 재사용이 쉬운 모듈을 개발할 수 있는 개발패러다임입니다. 사용자의 입장에서 재사용이 쉬운 모듈을 개발자의 임장에서 생각해보면 내가 코드를 수정했을때 확인해야 할 범위를 최소화 해야 한다는 겁니다.
-DAY2 생성한 BoardD 클래스의 listContents 메소드는 public 입니다. 그리고 BoardC.listContents 에서 사용을 하고 있습니다. 만약 BoardD.listContents 의 메소드를 수정하게 되면 BoardC 만 보면 될까요?
-```java
-public com.code5.biz.comm001.dao.Comm001D.comm00101
-com.code5.biz.comm001.web.Comm001C.comm00101
-```
-정보은닉의 원칙을 지키는건 쉽습니다. 객체가 필요하는 기능의 접근범위를 private 으로 시작하면 됩니다. 
-
-```java
-private com.code5.biz.comm001.dao.Comm001D.comm00101
-com.code5.biz.comm001.web.Comm001C.comm00101
-```
-하지만 BoardC 에서 사용이 불가능 합니다. 이때 사용하는게 디폴트 접근설정입니다.
-
-```java
-default com.code5.biz.comm001.Comm001D.comm00101
-com.code5.biz.comm001.Comm001C.comm00101
-```
-com.code5.biz.comm001 패키지에는 Comm001D, Comm001C 2개의 클래스만 있습니다. Comm001D.comm00101 메소드를 수정시 다른 자원은 신경 쓸 필요 없이 같은 패키지에 있는 Comm001D, Comm001C  클래스의 영향도만 확인하면 됩니다.
-
-# 정보보호
-정보보호는 기밀성, 무결성, 가용성의 3원칙을 지키는 행동에서 시작합니다. 
-WAS 의 WEB-INF 는 실무적으로 보안디렉토리라고 이야기 합니다. WEB-INF 아래 있는 자원은 url 을 통해 접근 또는 실행이 안되기 때문입니다. 그래서 뷰로 사용되는 jsp 를 WEB-INF 밑으로 이동합니다. 자원관리를 위해 업무단위로 구분된 패키지 단위로 이동합니다.
-[이미지]이미지. jsp 가 위치한 디렉토리
-[이미지]http://localhost:11118/WEB-INF/classes/com/fw2/comm00101.jsp   호출 결과
-
-# 결론
-이번장에서는 네이밍규칙, 정보은닉, 정보보호에 대해 이해하고 구현했습니다.
+![](https://postfiles.pstatic.net/MjAyMDA3MTRfNTUg/MDAxNTk0NjkzMzkxMzky.0uUHQtm747ARyax8bxX7RIT-ZGz81vV602DT_CwZ1qUg._RqPLQPeQs9Kg2Bxeh-_RP93r3MAkmxqWWeN7UM9O4Qg.PNG.skmpro/image.png?type=w966)
+- 보안 디렉토리로 이동 후 인터넷을 통한 뷰 호출이 차단되었습니다. 자원의 외부 공격에 안전해지고 동시에 컨트롤러와 같이 관리하기도 편해졌습니다.
