@@ -90,19 +90,19 @@ public abstract class Transaction {
 - [2] [3] commit(), rollback() 메소드를 위임의 형태로 구현했습니다. JDBC 프로그래밍을 복잡하게 만드는 예외처리를 Transaction 클래스에서 처리하도록 했습니다.
 - [4] [5] getTransaction() 메소드는 요청에 따라 구현된 Transaction 객체를 반환합니다. Transaction.getTransaction() 형태로 사용 가능하고 개발자는 복잡한 Transaction 생성과정을 이해 하지 않아도 Transaction 객체를 생성해 사용할 수 있습니다.
 
-
+# Transaction_SQLITE_JDBC.java
 ```java
 package com.code5.fw.db;
 
 import java.sql.Connection;
-import java.sql.Driver;
-import java.util.Properties;
+
+import org.sqlite.SQLiteConfig;
 
 /**
  * @author seuk
  *
  */
-public class Transaction_MYSQL_JDBC extends Transaction {
+public class Transaction_SQLITE_JDBC extends Transaction {
 
 	/**
 	 * 
@@ -114,18 +114,15 @@ public class Transaction_MYSQL_JDBC extends Transaction {
 	 */
 	protected Connection getConnection() throws Exception {
 
+		// [1]
 		if (this.conn != null) {
 			return this.conn;
 		}
 
-		// 실무에서는 아이디/패스워드/url 을 코드에서 알아 볼수 없도록 처리합니다.
-		Properties properties = new Properties();
-		properties.put("user", "DB이름");
-		properties.put("password", "패스워드");
-		properties.put("url", "DBURL");
-
-		Driver driver = (Driver) Class.forName("oracal.jdbc.driver.OracleDriver").getConstructor().newInstance();
-		this.conn = driver.connect(properties.getProperty("url"), properties);
+		// [2]
+		SQLiteConfig config = new SQLiteConfig();
+		this.conn = org.sqlite.JDBC.createConnection("jdbc:sqlite:C:\\onedrive\\public\\sqlitecode5.db",
+				config.toProperties());
 
 		return this.conn;
 
@@ -133,6 +130,14 @@ public class Transaction_MYSQL_JDBC extends Transaction {
 
 }
 ```
+- 추상화된 Transaction 를 상속받아 구현한 클래스 중 하나입니다.
+- [1] DBMS 솔류션이 제공하는 방법에 맞게 Connection 객체를 생성합니다. 새로운 DBMS 가 추가되거나 Connection 생성 방식이 변경되면 새로운 클래스를 작성해 해결합니다.
+- [2] 한번 생성된 Connection 은 재사용합니다. 생성된 Connection 은 비즈니스 로직이 종료될때까지 똑같은 Connection 를 제공합니다.
+- DAY5 부터는 sqlite DBMS를 사용합니다. 작은 프로그램 이지만 Transaction 의 5개 상태를 사용할 수 있습니다. 설치도 쉽고 DBMS 실행 없이도 java 프로그램만으로 DBMS 을 사용할 수 있습니다.
+- 오라클이나 MySql 처럼 동시처리, 회복기능은 약하거나 없지만 프레임워크를 구현하고 프레임워크를 이용한 비즈니스 로직을 개발할때 문제가 없어 선택합니다.
+
+
+# Transaction_SQLITE_POOL.java
 ```java
 package com.code5.fw.db;
 
@@ -143,7 +148,7 @@ import java.sql.Driver;
  * @author seuk
  *
  */
-public class Transaction_MYSQL_POOL extends Transaction {
+public class Transaction_SQLITE_POOL extends Transaction {
 
 	/**
 	 * 
@@ -159,29 +164,25 @@ public class Transaction_MYSQL_POOL extends Transaction {
 			return this.conn;
 		}
 
+		// [1]
 		Driver driver = (Driver) Class.forName("tomct.jdbc.pool.Driver").getConstructor().newInstance();
-		this.conn = driver.connect("jdbc:tomcat:pool:DB이름", null);
+		this.conn = driver.connect("jdbc:tomcat:pool:sqlite", null);
 
 		return this.conn;
 
 	}
 
 }
+
 ```
-- JDBC 드라이버는 DBMS 솔류션과 사용자를 분리하는 역할을 합니다. 2개 이상의 DBMS 를 사용하더라도 JDBC 드라이버를 이용한 프로그램은 변경이 없습니다. 따라서 DBMS 솔류션이 변경되더라도 비즈니스 로직은 변함이 없도록 getConnection() 메소드를 재구현 합니다.
-- getConnection() 을 재구현 한다는 의미는 새로운 DBMS 추가되거나 DBMS 접속 방법이 변경되더라도 기존 코드는 나두고 추가,변경된 기능을 구현한다는 의미입니다.
-- DAY5 부터는 sqlite DBMS를 사용합니다. 작은 프로그램 이지만 Transaction 의 5개 상태를 제어할 수 있습니다. 설치의 문제도 없고 독립적인 실행 없이 DBMS 을 사용할 수 있어서 선택했습니다.
--
+- JDBC 를 이용 Connection 객체를 생성하는건 비용이 큽니다. SW 를 개발할때 비용이 크다는건 개발에 드는 노력과 SW 가 실행되는 시간을 의미합니다. 
+- Connection 객체를 생성한다는건 멀리 있는 DBMS 를 찾고 네트워크 회선을 연결한 이후 사용자 인증과 관련 자원을 생성하는 길고 복잡한 과정을 거칩니다. 그래서 WAS 는 한번 생성된 Connection 객체를 버리지 않고 다시 사용합니다. 
+- WAS 는 생성된 Connection 을 Connection POOL 에 등록하고 Connection 생성 요청이 오면 POOL 에 있는 Connection을 꺼내 제공합니다.
+- [1] Transaction_SQLITE_JDBC 클래스와 다르게 Transaction_SQLITE_POOL 의 JDBC 를 이용 Connection 을 생성하는 코드는 다릅니다.
+-  Transaction_SQLITE_JDBC 는 독립적인 프로그램 환경에서 Transaction_SQLITE_POOL 은 WAS 에서 수행되는 비즈니스 로직에 사용하도록 준비했습니다.
 
 
-DAY5 부터는 DBMS 를 사용합니다. DBMS 는 오라클, MySql, 몽고DB 등 어느걸 사용해도 무방합니다. DBMS 솔류션은 다르더라도 JDBC 드라이버라는 인터페이스를 통해 일관되게 사용할 수 있기 때문입니다. 따라서  필자는 MySql 을 사용합니다. 가지고 계신 DBMS 에 맞게 getConnection 을 재구현 하세요.
-
-
-DBMS 는 MySQL 를 사용하기로 결정했지만 다른 문제가 있습니다. Connection 객체를 생성하는건 큰 비용이 드는 작업입니다. 멀리 있는 DBMS 의 연결부터 시작해 인증까지 시간이 소요됩니다. 그래서 WAS 에서는 Connection 을 재사용하는 정책을 쓰고 있습니다. WAS 에서 동시에 처리되는 쓰레드 수 만큼 Connection 을 생성하고 POOL 에 등록하고 Connection 생성 요청이 생길때 새로운 Connection 객체를 생성하는게 아닌 POOL 에 등록된 Connection 를 제공합니다.
-
-
-따라서 Transaction 을 상속받고 getConnection 을 구현한 클래스 Transaction_MYSQL_JDBC, Transaction_MYSQL_POOL 2개를 만듭니다.  Transaction_MYSQL_POOL 는 WAS 에서 사용될 객체이고 Transaction_MYSQL_JDBC 는 테스트 모듈이나 독립적인 프로그램에서 사용될 Transaction 객체입니다.
-
+# TransactionContext.java
 ```java
 package com.code5.fw.web;
 
