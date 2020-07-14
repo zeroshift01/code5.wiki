@@ -452,6 +452,8 @@ class SqlRunner {
 
 	/**
 	 * 
+	 * [3]
+	 * 
 	 * @param transaction
 	 * @param SQL
 	 * @return
@@ -513,6 +515,7 @@ class SqlRunner {
 
 	/**
 	 * 
+	 * 
 	 * @param sql
 	 * @return
 	 * 
@@ -572,6 +575,7 @@ class SqlRunner {
 				recode[i] = rs.getString(cols[i]);
 			}
 
+			// [3]
 			boolean isAddRecode = table.addRecode(recode);
 			if (!isAddRecode) {
 				break;
@@ -596,6 +600,7 @@ class SqlRunner {
 			String data = box.s(key);
 			ps.setString(i + 1, data);
 
+			// [4]
 			exeSql = exeSql.replace("?", "'" + data + "'");
 		}
 
@@ -611,9 +616,11 @@ class SqlRunner {
 - [1] SELECT SQL 을 실행하고 결과를 Table 객체로 반환합니다.
 - [2] SELECT 를 제외한 나머지 INSERT, UPDATE, DELETE SQL 을 실행하고 수행 갯 수를 반환합니다.
 - [1] [2] SELECT, INESRT, UPDATE, DELETE 를 줄여 CRUD 라고 합니다. CRUD SQL 은 FRAME_SQL 테이블에 저장되어 있습니다. Connection 를 사용가능하게 하는 Transaction, SQL 작성에 필요한 데이터를 담고 있는 Box , 그리고 SQL 문을 FRAME_SQL 에서 꺼내올 수 있는 String 이 필요합니다.
+- [3] Table 클래스는 최대 1만건의 레코드를 담을 수 있습니다. ResultSet 은 1만건 이상의 레코드를 조회할 수 있는 객체이고 Table 이 담을 수 있는 1만건 레코드가 넘을때 중단하는 코드를 구현햇습니다.
+- [4] PreparedStatement 문제점인 작성한 SQL 추적 문제를 해결하기 위한 코드입니다. 바인드 변수와 SQL 의 ? 구문을 문자열로 치환합니다.
 - SQLRunner 의 나머지 메소드는 테스트 코드에서 수행하기 위해서 private 이 아닌 디폴트 접근자로 선언했습니다. 같은 패키지에 있는 테스트 코드만이 SQLRunner 클래스의 디폴트 메소드에 접근 가능합니다.
 - SQLRunner 는 SQL 실행시 바인드 변수를 사용하는 PreparedStatement 만 사용합니다. PreparedStatement 는 DBMS 의 하드파싱 문제를 해결하고 Sql Injection 을 방어하는 역할을 합니다.
-- PreparedStatement 문제점은 디버깅이 어렵다는데 있습니다. 바인드 변수(String 객체) 와 바인드 변수로 구성된 SQL 이 따로 관리되다 보니 SQL 오류가 발생했을때 바인드 변수 문제인지 SQL 문제인지 알 기 어렵습니다. SQLRunner 는 이런 문제를 해결합니다. 바인드 변수와 SQL 이 수행 될때 수행되는 SQL 을 만들어 출력합니다.
+- PreparedStatement 문제점은 실행되는 SQL 의 추적이 어렵다는데 있습니다. 바인드 변수(String 객체) 와 바인드 변수로 구성된 SQL 이 따로 관리되다 보니 SQL 오류가 발생했을때 바인드 변수 문제인지 SQL 문제인지 알 기 어렵습니다. SQLRunner 는 이런 문제를 해결합니다. 바인드 변수와 SQL 이 수행 될때 수행되는 SQL 을 만들어 출력합니다.
 - 지금 SQLRunner 는 기본 기능만 구현되어 있습니다. 실제 제가 사용하는 SQLRunner 는 이보다 더 많은 기능이 있습니다. 하지만 SQLRunner 근본 원리인 SQL 과 실행의 분리는 똑같습니다. SQL 은 자주 변경됩니다. 운영중에도 변경될 수 있습니다. SQL 변경되더라도 SQL 을 사용하는 코드는 변경되지 않아도 됩니다. 바로 이점이 SQLRunner 가 사용되는 이유입니다.
 
 # Sql.java
