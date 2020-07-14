@@ -52,7 +52,17 @@ java 는 카멜표기를 사용하고 있고 클레스의 이름과 메소드를
 비즈니스 로직은 유사한 기능을 모을 수 있고 유사한 기능은 순서를 가지고 있습니다. 새로운 기능이 추가되면 모으고 순서로 나열할 수 있습니다. 이런 규칙을 이용 이름과 의미를 분리하면 SW 는 유연해지고 그만큼 재사용성이 높아집니다.
 
 # jsp 위치를 변경합니다.
-WAS 는 WEB-INF 디렉토리를 관리합니다. WEB-INF는 보안디렉토리라고 이야기 하기도 합니다. WAS가 수행될때 필요한 자원인 class, lib 등을 모아둔 디렉토리로 인터넷을 통해 접근이 불가능 합니다.
+
+WAS 는 WEB-INF 디렉토리를 관리합니다. WAS가 수행될때 필요한 자원인 class, jar, properties 등의 파일을 모아둔 디렉토리로 인터넷을 통해 접근이 불가능 합니다. 그래서 다른 말로 WEB-INF는 보안디렉토리의 역할을 한다고 합니다.
+
+![](https://postfiles.pstatic.net/MjAyMDA3MTRfODYg/MDAxNTk0NjkxNTQ2NjMx.ZnkJn4LTkE0nuedZTGrVAQU8bIJf3Fy8upx8riKQnscg.WyQfAWGoZWfauEUpbERASl0Qs58L0dyU_fU0Tu4Y7fcg.PNG.skmpro/image.png?type=w966)
+
+위 오류는 MVC 패턴중 뷰를 직접 호출한 결과입니다.  주소창에 jsp 가 있는 상대 경로를 입력하면 볼 수 있습니다. 일반적인 사용자에게는 관심이 없지만 해커입장에서는 WAS 공격에 사용될 수 있는 정보를 획득할 수 있습니다.
+
+MVC 패턴에서 뷰는 컨트롤러 실행후 호출되어야 합니다. 비즈니스 로직은 콘트롤러에서 잘 구현될 수 있고 뷰인 잘 수행된 결과를 jsp 를 통해 사용자에게 제공됩니다. 따라서 jsp 를 직접 호출하는 것을 방지해야 합니다.
+
+
+
 
 
 
