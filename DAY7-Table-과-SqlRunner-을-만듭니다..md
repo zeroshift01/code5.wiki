@@ -8,10 +8,9 @@ list.add(hm);
 
 DAY5 에서는 DBMS SQL 을 사용할 수 있는 Connection 객체를 만들었습니다. SQL 집합으로 구성된 데이터를 제어하는 언어로 SELECT 문을 사용한 데이터는 컬럼정보가 있는 레코드의 집합 즉 테이블 형태로 조회됩니다.
 
-테이블 형태의 데이터는 컬랙션 객체중 List 와 Map 을 구성해 관리가 가능합니다. 하지만 2개의 컬랙션 객체를 섞으면 코드가 복잡해지고 의도하지 않은 컬랙션 객체에서 반환되는 객체의 형변환 문제가 생깁니다. 더욱 컬렉션 객체로 제어되는 동적으로 생성된 객체중 null 인 객체가 있어 관련 코드는 더 복잡해집니다. 또한 컬랙션 자체의 성능문제와 과도하게 추가되는 객체로 인한 메모리 부족 문제도 만날 수 있습니다.
+테이블 형태의 데이터는 컬랙션 객체중 List 와 Map 을 구성 관리가 가능합니다. 하지만 2개의 컬랙션 객체를 섞으면 코드가 복잡해지고 의도하지 않은 컬랙션 객체에서 반환되는 객체의 형변환 문제가 생깁니다. 더욱 컬렉션 객체로 제어되는 동적으로 생성된 객체중 null 인 객체가 있어 관련 코드는 더 복잡해집니다. 또한 컬랙션 자체의 성능문제와 과도하게 추가되는 객체로 인한 메모리 부족 문제도 만날 수 있습니다.
 
-이번 DAY6 에서는 컬랙션 객체의 단점인 복잡성과 형변환 문제등을 제거하고 장점인 유연함을 가진 Table 을 만들어 보겠습니다.
-
+이번 DAY6 에서는 컬랙션 객체의 단점인 복잡성과 형변환 문제등을 제거하고 장점인 유연함을 가진 Table 클래스를 만들어 보겠습니다.
 
 # Table.java
 ```java
@@ -33,14 +32,23 @@ import com.code5.fw.web.BoxLocal;
 public class Table {
 
 	/**
-	 * 
+	 * [1]
 	 */
 	private static int MAX_RECODE_COUNT = 10000;
 
 	/**
 	 * 
 	 */
-	boolean isNextRecode = false;
+	private boolean isNextRecode = false;
+
+	/**
+	 * [2]
+	 * 
+	 * @return
+	 */
+	public boolean isNextRecode() {
+		return isNextRecode;
+	}
 
 	/**
 	 * @return
@@ -51,6 +59,8 @@ public class Table {
 
 	/**
 	 * 
+	 * [3]
+	 * 
 	 */
 	private ArrayList<String[]> recodes = new ArrayList<String[]>();
 
@@ -60,11 +70,17 @@ public class Table {
 	private HashMap<String, BigDecimal> colNameMap = new HashMap<String, BigDecimal>();;
 
 	/**
+	 * 
+	 * [4]
+	 * 
 	 * 추가데이터를 관리하는 컬랙션 객체
 	 */
 	private HashMap<String, String> addDatas = null;
 
 	/**
+	 * 
+	 * [5]
+	 * 
 	 * @param colNames
 	 */
 	public Table(String[] colNames) {
@@ -80,11 +96,16 @@ public class Table {
 
 	/**
 	 * 
+	 * [6]
+	 * 
 	 */
 	public Table() {
 	}
 
 	/**
+	 * 
+	 * [8]
+	 * 
 	 * @param data
 	 * @return
 	 */
@@ -146,6 +167,9 @@ public class Table {
 	}
 
 	/**
+	 * 
+	 * [7]
+	 * 
 	 * @param colName
 	 * @param row
 	 * @return
@@ -200,6 +224,9 @@ public class Table {
 	}
 
 	/**
+	 * 
+	 * [9] 
+	 * 
 	 * @param colName
 	 * @param row
 	 * @param data
@@ -238,6 +265,9 @@ public class Table {
 	}
 
 	/**
+	 * 
+	 * [10]
+	 * 
 	 * @param row
 	 * @return
 	 */
@@ -256,6 +286,9 @@ public class Table {
 	}
 
 	/**
+	 * 
+	 * [11]
+	 * 
 	 * @return
 	 */
 	public Box getBox() {
@@ -271,6 +304,19 @@ public class Table {
 }
 
 ```
+- Table 클래스는 컬럼, 레코드 그리고 셀을 하나의 객체로 사용할 수 있도록 만들었습니다. 하나의 데이터는 레코드로 구성되고 레코드가 모여 테이블이 됩니다. 테이블을 수직으로 바라보면 컬럼이 되고 레코드와 컬럼이 교차하는 하나의 데이터를 셀이라고 합니다.
+- Table 클래스는 SQL 을 통해 조회된 테이블 형태의 데이를 제어합니다. 컬럼 정보를 확인하고 한줄의 레코드를 꺼내오고 특정 셀의 데이터를 수정할 수 있습니다.
+- [1] 테이블의 최대 레코드 수 입니다. 과도한 객체 입력으로 발생하는 메모리 부족 문제를 방지합니다.
+- [2] 테이블에 담을 수 있는 레코드 갯수를 초과할 경우 isNextRecode 는 true 가 됩니다. 페이징 처리를 위한 변수입니다.
+- [3] 하나의 레코드는 String[] 입니다. Map 이 아닌 String[] 으로 관리 성능을 향상시킵니다.
+- [4] SQL 조회 후 추가되는 데이터를 Map 형태로 관리합니다. 
+- [5] [6] 생성자 입니다. 초기 컬럼을 지정할 수 있지만 빈 Table 을 만들 수도 있습니다.
+- [7] Table 클래스의 핵심 메소드 입니다. 특정 위치의 셀 데이터를 반환합니다. Box 에서 null 인 String 은 빈 문자열로 사용하도록 약속했고 이 약속을 Table 에도 적용합니다.
+- [8] 한 레코드를 추가합니다. SQL 수행후 for 문으로 데이터를 셋팅합니다.
+- [9] 셀의 정보를 수정합니다. 레코드가 있을 경우 배열인 레코드의 원소를 수정하고 레코드가 아닌 경우 Map 인 addDatas 를 수정합니다.
+- [10] [11] 하나의 레코드는 컬럼과 셀을 Key 와 Value 로 구성된 Box 객체로 관리될 수 있습니다. 프로그램을 쉽게 해주기 위해 제공합니다.
+
+
 - 컬랙션객체의 문제점을 해결하기 위해 Table 클래스를 만들었습니다. 테이블의 데이터를 입력하고 조회할 수 있는 레코드와 컬럼의 개념을 적용했습니다. 또한 셀 단위 수정을 하거나 레코드 단위 입력도 가능하게 하고 null 인 데이터는 없도록 하였습니다.
 - 레코드 단위의 데이터를 조회하거나 특정 셀의 데이터를 가져오로 수정하기 편하도록 구성했습니다. 그리고 생성된 Table 객체의 레코드 크기를 만건으로 제한  의도하지 않게 발생되는 메모리 부족 문제를 차단합니다.
 
