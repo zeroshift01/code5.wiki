@@ -7,3 +7,7 @@
 # [DAY2 HttpServletRequest 를 추상화 합니다.](https://github.com/zeroshift01/zeroshift01/wiki/DAY2-:-HttpServletRequest-%EB%A5%BC-%EC%B6%94%EC%83%81%ED%99%94-%ED%95%A9%EB%8B%88%EB%8B%A4.)
 
 # [DAY3 AOP 를 구현합니다.](https://github.com/zeroshift01/zeroshift01/wiki/DAY3-AOP-%EB%A5%BC-%EA%B5%AC%ED%98%84%ED%95%A9%EB%8B%88%EB%8B%A4.)
+
+# [DAY4 네이밍 규칙과 정보보호](https://github.com/zeroshift01/zeroshift01/wiki/DAY4-%EB%84%A4%EC%9D%B4%EB%B0%8D%EA%B7%9C%EC%B9%99%EA%B3%BC-%EC%A0%95%EB%B3%B4%EB%B3%B4%ED%98%B8)
+
+
