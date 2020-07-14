@@ -62,119 +62,48 @@ WAS 는 WEB-INF 디렉토리를 관리합니다. WAS가 수행될때 필요한 �
 MVC 패턴에서 뷰는 컨트롤러 실행후 호출되어야 합니다. 비즈니스 로직은 콘트롤러에서 잘 구현될 수 있고 뷰인 잘 수행된 결과를 jsp 를 통해 사용자에게 제공됩니다. 따라서 jsp 를 직접 호출하는 것을 방지해야 합니다.
 
 
-
-
-
+![](https://postfiles.pstatic.net/MjAyMDA3MTRfMTUz/MDAxNTk0NjkyNjk0MTI1.HQm4UbIM_yJYu1fOxUfIHsTkSmOM-jnpF6HVEAFFDo0g.eelsWzqwWAcBgXOUWZGO35ImeXPZHW2IShogH-87UDQg.PNG.skmpro/image.png?type=w966)
 
 ```java
-/**
- * @author seuk
- * 
- *         게시판
- *
- */
-public class Comm001 extends SubController {
+// [1]
+package com.code5.biz.comm002;
 
-	/**
-	 * @return
-	 */
-	protected void start() {
-		Box box = Box.getThread();
-		box.put("NAME", "게시판");
-	}
-
-	/**
-	 * @return
-	 * 
-	 *         게시판 리스트
-	 */
-	public String comm00101() {
-
-		Box box = Box.getThread();
-
-		Comm001D dao = new Comm001D();
-		List<Map<String, String>> comm00101 = dao.comm00101();
-
-		box.put("comm00101", comm00101);
-
-		return "comm00101";
-	}
-
-	/**
-	 * @return
-	 * 
-	 *         게시물 보기
-	 * 
-	 */
-	public String comm00102() {
-
-		return "comm00102";
-	}
-
-	/**
-	 * @return
-	 * 
-	 *         게시물 저장
-	 */
-	public String comm00103() {
-
-		// 공지사항 저장 후 공지사항 리스트로 이동
-		return comm00101();
-	}
-}
+import com.code5.fw.web.Box;
 
 /**
  * @author seuk
  * 
- *         공지사항
- *
+ *         [2]
  */
-public class Comm002 extends SubController {
+public class Comm002 {
 
 	/**
-	 * @return
-	 */
-	public void start() {
-		Box box = Box.getThread();
-		box.put("NAME", "공지사항");
-	}
-
-	/**
+	 * @param box
 	 * @return
 	 * 
-	 *         공지사항 리스트 보기
+	 *         [3]
 	 */
 	public String comm00201() {
 
-		Comm001 comm001 = new Comm001();
-		comm001.comm00101();
+		Box box = Box.getThread();
 
-		return "comm00201";
+		String name = box.getString("name");
+
+		String ret = "welcome:" + name;
+
+		box.put("ret", ret);
+
+		// [4]
+		return "/WEB-INF/classes/com/code5/biz/comm002/comm00201.jsp";
 	}
 
-	/**
-	 * @return
-	 * 
-	 *         공지사항 선택 보기
-	 * 
-	 */
-	public String comm00202() {
-
-		return "comm00202";
-	}
-
-	/**
-	 * @return
-	 * 
-	 *         공지사항 저장
-	 */
-	public String comm00203() {
-
-		// 저장 후 리스트로 이동
-		return comm00201();
-	}
 }
 ```
+- 앞서 이야기한 네이밍규칙 변경과 뷰 역할을 하는 jsp 의 위치변경을 동시에 했습니다.
+- [1] 업무의 묶음과 일련번호를 적용한 패키지 입니다. 하나의 패키지에는 한 의미의 콘트로러만 있습니다.
+- [2][3] 비즈니스 로직이 있는 BoardC 클래스와 welcome() 메소드는 Comm002, comm00201 로 변경했습니다.
+- [4] jsp 를 WEB-INF 밑으로 이동시켰습니다. 관리되기 쉽도록 같은 패키지(디렉토리) 위치에 이동시켰습니다.
+
 
 BoardC, InformationC 는 공통기능이기 때문에 comm의 접두어를 사용하고 Comm001, Comm002 로 이름을 바꾸겠습니다. 그리고 각각의 메소드도 고민 없이 comm00101, comm00102 로 변경하겠습니다. 메소드수행후 호출할 jsp 도 jsp 의 위치가 아닌 key 로 단순하게 표현하겠습니다. 업무를 표현할때 loadContent 가 아닌 comm00101 로 표현합니다. comm00101 의 클래스는 Comm001 이고 comm00101.jsp 를 사용할수도 있음을 알게 됩니다.
 물론 일련번호로 표현할때 문제점은 있습니다. 개발자 입장에서 comm00101 라는 단어를 봤을때 comm00101 의 코드를 열어봐야 한다는 것입니다. 하지만 해당 단점은 장점이 될 수 있습니다. 많은 프로그램은 이름과 다르게 구현되는 경우가 있습니다. 동작하는 코드를 통한 프로그램 개발은 코드의 외부가 아닌 내부를 확인 코드의 흐름을 개발자가 알고 있으야 합니다. 따라서 일련번호로 표현되는 메소드, 클래스는 코드를 열어보고 학습을 하는 과정이 필요하고 학습을 통해 일련번호와 업무가 익숙해지면 됩니다. 
