@@ -1,11 +1,14 @@
 이번장에서는 DBMS 사용을 위한 Transaction 을 추상화 하고 횡돤관심으로 제공될 수 있는 코드를 개발합니다.
 
 트랜잭션은 한번에 수행되어야 할 연속적인 연산을 의미합니다. 1개 이상의 CRUD SQL 문이 실행되고 비즈니스 로직의 처리 결과에 따라 commit 또는 rollback 이 적용됩니다.
-java 에서는 DBMS 의 Transaction 을 제어하기 위해 JDBC 를 정의합니다. JDBC 는 인터페이스로 구성된 라이브러리로 DBMS 를 개발하는 업체는 java 에서 업체가 개발한 DBMS 를 사용할 수 있도록 JDBC 가 정의한 인터페이스를 구현한 클래스를 제공합니다. JDBC 라이브러리는 DBMS 솔류션 업체와 개발자 사이에서 DBMS 기능을 추상화 해주고 추상화된 기능을 이용 개발자는 쉽게 DBMS 를 사용할 수 있습니다.
+
+java 에서는 DBMS 의 Transaction 을 제어하기 위해 JDBC 를 정의합니다. JDBC 는 인터페이스로 구성된 라이브러리로 DBMS 를 개발하는 업체는 java 에서 업체가 개발한 DBMS 를 사용할 수 있도록 JDBC 가 정의한 인터페이스를 구현한 클래스를 제공합니다.
+
+JDBC 라이브러리는 DBMS 솔류션 업체와 개발자 사이에서 DBMS 기능을 추상화 해주고 추상화된 기능을 이용 개발자는 쉽게 DBMS 를 사용할 수 있습니다.
 
 ![출처 : http://itwiki.kr/w/%ED%8A%B8%EB%9E%9C%EC%9E%AD%EC%85%98](http://itwiki.kr/images/1/1e/%ED%8A%B8%EB%9E%9C%EC%9E%AD%EC%85%98_%EC%83%81%ED%83%9C%EC%A0%84%EC%9D%B4%EB%8F%84.png)
 - Transaction 은 5개의 상태로 구분할 수 있습니다. Transaction 활성 상태로 시작합니다. DBMS 에 연결하고 SQL 을 실행할 준비가 된 상태입니다.이후 SQL 을 사용 비즈니스 로직을 처리하고 비즈니스 로직이 처리 결과를 성공 또는 실패로 판단 후 완료(commiitted) 또는 철회(Aborted) 로 Transaction 상태를 변경합니다.
-- JDBC 라이브러리는 Transaction 의 5개 상태를 제어할 수 있는 기능을 제공합니다. 문제는 JDBC 라이브러리를 이용한 Transaction 사용 코드는 복잡하기 때문에 Transaction 를 쉽게 사용할 수 있도록 JDBC 를 다시한번 추상화 하겠습니다.
+- JDBC 라이브러리는 Transaction 5개 상태를 쉽게 확인하고 이용할 수 있는 기능을 제공합니다. 하지만 비즈니스 로직에 JDBC 라이브러리를 이용한 코드가 있으면 코드가 복잡해지는 문제가 있습니다. 이를 해결하기 위해 이미 훌륭하게 추상화된 JDBC 를 프레임워크 관점에서 추상화 하겠습니다.
 
 ```
 package com.code5.fw.db;
@@ -20,40 +23,46 @@ public abstract class Transaction {
 
 	/**
 	 * @return
+	 * 
+	 *         [1]
 	 */
 	protected abstract Connection getConnection() throws Exception;
 
 	/**
-	 * 
+	 * [2]
 	 */
 	public void commit() {
 		try {
 			getConnection().commit();
 		} catch (Exception ex) {
-			// Exception 발생을 로그로 기록할 예정
+			ex.printStackTrace();
 		}
 	}
 
 	/**
-	 * 
+	 * [3]
 	 */
 	public void rollback() {
 		try {
 			getConnection().rollback();
 		} catch (Exception ex) {
-			// Exception 발생을 로그로 기록할 예정
+			ex.printStackTrace();
 		}
 	}
 
 	/**
 	 * @return
+	 * 
+	 *         [5]
 	 */
 	public static Transaction getTransaction() {
-		return getTransaction("com.code5.fw.db.Transaction_MYSQL_JDBC");
+		return getTransaction("com.code5.fw.db.Transaction_SQLITE_JDBC");
 	}
 
 	/**
 	 * @return
+	 * 
+	 *         [4]
 	 */
 	public static Transaction getTransaction(String DB_CLASS_NAME) {
 
@@ -65,12 +74,21 @@ public abstract class Transaction {
 			return new Transaction_MYSQL_POOL();
 		}
 
+		if ("com.code5.fw.db.Transaction_SQLITE_JDBC".equals(DB_CLASS_NAME)) {
+			return new Transaction_SQLITE_JDBC();
+		}
+
+		if ("com.code5.fw.db.Transaction_SQLITE_POOL".equals(DB_CLASS_NAME)) {
+			return new Transaction_SQLITE_JDBC();
+		}
+
 		throw new RuntimeException();
 	}
 }
-
 ```
-- Transaction 의 상태중 부분완료, 실패 2개는 비즈니스 로직에서 하게 합니다. 활성은 Connection 객체를 가져오고 완료와 철회는 각각 Connection객체의 commit(), rollback() 메소드를 호출하도록 추상화 합니다.
+- [1] 추상화 클래스인 Transaction 은 getConnection() 메소드를 추상화 하고 Transaction 을 상속받은 클래스는 getConnection() 메소드를 구현하도록 구성합니다.
+- [2] [3] commit(), rollback() 메소드를 위임의 형태로 구현했습니다. JDBC 프로그래밍을 복잡하게 만드는 예외처리를 Transaction 클래스에서 처리하도록 했습니다.
+- [4] [5] getTransaction() 메소드는 요청에 따라 구현된 Transaction 객체를 반환합니다. Transaction.getTransaction() 형태로 사용 가능하고 개발자는 복잡한 Transaction 생성과정을 이해 하지 않아도 Transaction 객체를 생성해 사용할 수 있습니다.
 
 
 ```java
