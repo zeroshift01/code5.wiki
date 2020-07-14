@@ -10,4 +10,9 @@
 
 # [DAY4 네이밍 규칙과 정보보호](https://github.com/zeroshift01/zeroshift01/wiki/DAY4-%EB%84%A4%EC%9D%B4%EB%B0%8D%EA%B7%9C%EC%B9%99%EA%B3%BC-%EC%A0%95%EB%B3%B4%EB%B3%B4%ED%98%B8)
 
+# [DAY5 DBMS 사용을 위한 Transaction 을 추상화 하고 횡단관심의 기능으로 제공합니다.](https://github.com/zeroshift01/zeroshift01/wiki/DAY5-DBMS-%EC%82%AC%EC%9A%A9%EC%9D%84-%EC%9C%84%ED%95%9C-Transaction-%EC%9D%84-%EC%B6%94%EC%83%81%ED%99%94-%ED%95%98%EA%B3%A0-%ED%9A%A1%EB%8B%A8%EA%B4%80%EC%8B%AC%EC%9D%98-%EA%B8%B0%EB%8A%A5%EC%9C%BC%EB%A1%9C-%EC%A0%9C%EA%B3%B5%ED%95%A9%EB%8B%88%EB%8B%A4.)
+
+
+
+
 
