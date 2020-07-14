@@ -2,7 +2,8 @@
 트랜잭션은 한번에 수행되어야 할 연속적인 연산을 의미합니다. 1개 이상의 CRUD SQL 문이 실행되고 비즈니스 로직의 처리 결과에 따라 commit 또는 rollback 이 적용됩니다. java 에서는 DBMS 의 Transaction 을 제어하기 위해 JDBC 를 정의합니다. JDBC 는 인터페이스로 구성된 라이브러리로 DBMS 를 개발하는 업체는 java 에서 업체가 개발한 DBMS 를 사용할 수 있도록 JDBC 가 정의한 인터페이스를 구현한 클래스를 제공합니다. JDBC 라이브러리는 DBMS 솔류션 업체와 개발자사이에 위치 DBMS 기능을 추상화 해주고 개발자는 쉽게 DBMS 를 사용할 수 있습니다.
 
 ![출처 : http://itwiki.kr/w/%ED%8A%B8%EB%9E%9C%EC%9E%AD%EC%85%98](http://itwiki.kr/images/1/1e/%ED%8A%B8%EB%9E%9C%EC%9E%AD%EC%85%98_%EC%83%81%ED%83%9C%EC%A0%84%EC%9D%B4%EB%8F%84.png)
-- Transaction 은 위 그림처럼 5개의 상태가 있고 상 상태구분하지만 JDBC 를 사용 프로그램 할때는 [1] Connection 객체 생성 [2] Connection 객체를 이용 SQL 실행 [3] Connection 객체 의 commit or rollback  3단계로 줄일 수 있습니다.
+- Transaction 은 5개의 상태로 구분할 수 있습니다. Transaction 활성 상태로 시작합니다. DBMS 에 연결하고 SQL 을 실행할 준비가 된 상태입니다.이후 SQL 을 사용 비즈니스 로직을 처리하고 비즈니스 로직이 처리 결과를 성공 또는 실패로 판단 후 완료(commiitted) 또는 철회(Aborted) 로 Transaction 상태를 변경합니다.
+- JDBC 라이브러리는 Transaction 의 5개 상태를 제어할 수 있는 기능을 제공합니다. 문제는 JDBC 라이브러리를 이용한 Transaction 사용 코드는 복잡하기 때문에 Transaction 를 쉽게 사용할 수 있도록 JDBC 를 다시한번 추상화 하겠습니다.
 
 ```
 package com.code5.fw.db;
@@ -67,8 +68,8 @@ public abstract class Transaction {
 }
 
 ```
+- Transaction 의 상태중 부분완료, 실패 2개는 비즈니스 로직에서 하게 합니다. 활성은 Connection 객체를 가져오고 완료와 철회는 각각 Connection객체의 commit(), rollback() 메소드를 호출하도록 추상화 합니다.
 
-먼저 Transaction 을 3단계로 줄였으니 Connection 을 생성하는 getConnection 메소드만 추상화 하고 commit, rollback 을 수행하는 메소드는 구현합니다.  DBMS 종류나 Connection 유형이 변하더라도 getConnection 에서만 변경되는 코드를 구현하면 됩니다. 
 
 ```java
 package com.code5.fw.db;
@@ -146,8 +147,13 @@ public class Transaction_MYSQL_POOL extends Transaction {
 	}
 
 }
-
 ```
+- JDBC 드라이버는 DBMS 솔류션과 사용자를 분리하는 역할을 합니다. 2개 이상의 DBMS 를 사용하더라도 JDBC 드라이버를 이용한 프로그램은 변경이 없습니다. 따라서 DBMS 솔류션이 변경되더라도 비즈니스 로직은 변함이 없도록 getConnection() 메소드를 재구현 합니다.
+- getConnection() 을 재구현 한다는 의미는 새로운 DBMS 추가되거나 DBMS 접속 방법이 변경되더라도 기존 코드는 나두고 추가,변경된 기능을 구현한다는 의미입니다.
+- DAY5 부터는 sqlite DBMS를 사용합니다. 작은 프로그램 이지만 Transaction 의 5개 상태를 제어할 수 있습니다. 설치의 문제도 없고 독립적인 실행 없이 DBMS 을 사용할 수 있어서 선택했습니다.
+-
+
+
 DAY5 부터는 DBMS 를 사용합니다. DBMS 는 오라클, MySql, 몽고DB 등 어느걸 사용해도 무방합니다. DBMS 솔류션은 다르더라도 JDBC 드라이버라는 인터페이스를 통해 일관되게 사용할 수 있기 때문입니다. 따라서  필자는 MySql 을 사용합니다. 가지고 계신 DBMS 에 맞게 getConnection 을 재구현 하세요.
 
 
