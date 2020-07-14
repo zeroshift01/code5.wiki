@@ -316,11 +316,123 @@ public class Table {
 - [9] 셀의 정보를 수정합니다. 레코드가 있을 경우 배열인 레코드의 원소를 수정하고 레코드가 아닌 경우 Map 인 addDatas 를 수정합니다.
 - [10] [11] 하나의 레코드는 컬럼과 셀을 Key 와 Value 로 구성된 Box 객체로 관리될 수 있습니다. 프로그램을 쉽게 해주기 위해 제공합니다.
 
+# Table_test.java
+```java
+package com.code5.fw.data;
 
-- 컬랙션객체의 문제점을 해결하기 위해 Table 클래스를 만들었습니다. 테이블의 데이터를 입력하고 조회할 수 있는 레코드와 컬럼의 개념을 적용했습니다. 또한 셀 단위 수정을 하거나 레코드 단위 입력도 가능하게 하고 null 인 데이터는 없도록 하였습니다.
-- 레코드 단위의 데이터를 조회하거나 특정 셀의 데이터를 가져오로 수정하기 편하도록 구성했습니다. 그리고 생성된 Table 객체의 레코드 크기를 만건으로 제한  의도하지 않게 발생되는 메모리 부족 문제를 차단합니다.
+import junit.framework.TestCase;
 
+/**
+ * @author seuk
+ *
+ */
+public class Table_test extends TestCase {
+
+	public void test_Table_생성() {
+
+		String[] cols = { "번호", "이름" };
+
+		Table table = new Table(cols);
+
+		table.addRecode(new String[] { "1", "홍길동" });
+		table.addRecode(new String[] { "2", "홍길순" });
+		table.addRecode(new String[] { "3", "로버트" });
+
+		assertEquals(3, table.length());
+		assertEquals("홍길순", table.s("이름", 1));
+		assertEquals("홍길순", table.getBox(1).s("이름"));
+	}
+
+	public void test_Table_데이터추가() {
+
+		String[] cols = { "번호", "이름" };
+
+		Table table = new Table(cols);
+
+		table.addRecode(new String[] { "1", "홍길동" });
+		table.addRecode(new String[] { "2", "홍길순" });
+		table.addRecode(new String[] { "3", "로버트" });
+
+		table.addCol("별명");
+
+		table.addCol("별명");
+
+		table.setData("별명", 1, "홍길동친구");
+
+		assertEquals(3, table.length());
+		assertEquals("홍길동친구", table.s("별명", 1));
+		assertEquals("홍길동친구", table.getBox(1).s("별명"));
+	}
+
+	public void test_Table_데이터추가_2() {
+
+		String[] cols = { "번호", "이름" };
+
+		Table table = new Table(cols);
+
+		table.addRecode(new String[] { "1", "홍길동" });
+		table.addRecode(new String[] { "2", "홍길순" });
+		table.addRecode(new String[] { "3", "로버트" });
+
+		table.addCol("별명");
+
+		RuntimeException exx = null;
+		try {
+			table.setData("별명", 5, "홍길동친구");
+		} catch (RuntimeException ex) {
+			exx = ex;
+		}
+
+		assertNotNull(exx);
+
+	}
+
+	public void test_Table_데이터추가_3() {
+
+		String[] cols = { "번호", "이름" };
+
+		Table table = new Table(cols);
+
+		table.addRecode(new String[] { "1", "홍길동" });
+		table.addRecode(new String[] { "2", "홍길순" });
+		table.addRecode(new String[] { "3", "로버트" });
+
+		table.addCol("별명");
+
+		table.addRecode();
+		table.addRecode();
+		table.addRecode();
+
+		table.setData("별명", 5, "홍길동친구");
+
+		assertEquals(6, table.length());
+
+		assertEquals("홍길동친구", table.s("별명", 5));
+		assertEquals("", table.s("별명", 4));
+
+	}
+
+	public void test_Table_데이터만건추가() {
+
+		String[] cols = { "번호", "이름" };
+
+		Table table = new Table(cols);
+		for (int i = 0; i < 10000; i++) {
+			table.addRecode(new String[] { "1", "홍길동" });
+			assertEquals(table.isNextRecode(), false);
+		}
+
+		assertEquals(table.length(), Table.MAX_RECODE_COUNT());
+		assertEquals(table.addRecode(new String[] { "1", "홍길동" }), false);
+		assertEquals(table.isNextRecode(), true);
+
+	}
+}
 ```
+- Table 클래스의 사용방법을 알기 위해 Table 클래스를 만들때 사용했던 테스트 코드를 보여 드립니다. 테스트 코드를 먼저 만들고 Table 클래스를 만들었습니다. 테스트 코드는 Table 클래스가 변경될때 발생되는 파급효과를 줄여주고 Table 클래스를 디버깅 할 수 있는 실행도구가 됩니다.
+
+# SqlRunner.java
+```java
 package com.code5.fw.db;
 
 import java.sql.PreparedStatement;
@@ -339,6 +451,9 @@ import com.code5.fw.web.Box;
 class SqlRunner {
 
 	/**
+	 * 
+	 * [1]
+	 * 
 	 * @param transaction
 	 * @param SQL
 	 * @return
@@ -360,6 +475,9 @@ class SqlRunner {
 	}
 
 	/**
+	 * 
+	 * [2]
+	 * 
 	 * @param sql
 	 * @return
 	 * @throws SQLException
@@ -398,9 +516,12 @@ class SqlRunner {
 	}
 
 	/**
+	 * 
+	 * 
+	 * [3]
+	 * 
 	 * @param sql
 	 * @return
-	 * 
 	 * 
 	 *         SQL 을 분석해서 파라메터 부분을 인식하고 바인트처리를 위한 SQL 변환을 한다.
 	 */
@@ -418,7 +539,7 @@ class SqlRunner {
 	}
 
 	/**
-	 *
+	 * [4]
 	 */
 	public Table getTable(Transaction transaction, Box box, String FORM_NO) throws SQLException {
 
@@ -468,7 +589,7 @@ class SqlRunner {
 	}
 
 	/**
-	 *
+	 * [5]
 	 */
 	public int executeSql(Transaction transaction, Box box, String FORM_NO) throws SQLException {
 
@@ -491,7 +612,6 @@ class SqlRunner {
 	}
 
 }
-
 ```
 - 사실 Table 클래스는 지금 만들 SQLRunner 클래스를 위해 먼저 만들었습니다. 비즈니스로직은 DBMS 가 없이는 구현이 불가능하고 DBMS 는 SQL 을 사용해 데이터가 제어됩니다. Table 클래스는 조회 SQL 결과를 어렵게 컬랙션객체로 사용하지 않기 위해 만들었습니다. 
 - SQLRunner 클래스의 입력/수정/삭제를 수행하는 executeSql 과 테이블형태의 데이터를 가져오는 getTable로 구성됩니다. 
@@ -695,6 +815,16 @@ public class Comm001D {
 }
 
 ```
+- SQL 의 결과를 받아올 수 있는 Table 을 만들었으니 SQL 을 실행할 클래스를 만듭니다.
+- SQLRunner 은 2개의 public 메소드인 getTable(), executeSql() 가지고 있습니다.
+- [1] SELECT SQL 을 실행하고 결과를 Table 객체로 반환합니다.
+- [2] SELECT 를 제외한 나머지 INSERT, UPDATE, DELETE SQL 을 실행하고 수행 갯 수를 반환합니다.
+- [1] [2] SELECT, INESRT, UPDATE, DELETE 를 줄여 CRUD 라고 합니다. CRUD SQL 은 FRAME_SQL 테이블에 저장되어 있습니다. Connection 를 사용가능하게 하는 Transaction, SQL 작성에 필요한 데이터를 담고 있는 Box , 그리고 SQL 문을 FRAME_SQL 에서 꺼내올 수 있는 String 이 필요합니다.
+- SQLRunner 의 나머지 메소드는 테스트 코드에서 수행하기 위해서 private 이 아닌 디폴트 접근자로 선언했습니다. 같은 패키지에 있는 테스트 코드만이 SQLRunner 클래스의 디폴트 메소드에 접근 가능합니다.
+- SQLRunner 는 SQL 실행시 바인드 변수를 사용하는 PreparedStatement 만 사용합니다. PreparedStatement 는 DBMS 의 하드파싱 문제를 해결하고 Sql Injection 을 방어하는 역할을 합니다.
+- PreparedStatement 문제점은 디버깅이 어렵다는데 있습니다. 바인드 변수(String 객체) 와 바인드 변수로 구성된 SQL 이 따로 관리되다 보니 SQL 오류가 발생했을때 바인드 변수 문제인지 SQL 문제인지 알 기 어렵습니다. SQLRunner 는 이런 문제를 해결합니다. 바인드 변수와 SQL 이 수행 될때 수행되는 SQL 을 만들어 출력합니다.
+- 지금 SQLRunner 는 기본 기능만 구현되어 있습니다. 실제 제가 사용하는 SQLRunner 는 이보다 더 많은 기능이 있습니다. 하지만 SQLRunner 근본 원리인 SQL 과 실행의 분리는 동일합니다.
+
 ```SQL
 여기에 관련 SQL 이 들어감
 ```
