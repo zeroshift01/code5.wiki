@@ -1,4 +1,5 @@
-이번장에서는 DBMS 사용을 위한 Transaction 코드를 구현합니다. 트랜잭션은 한번에 수행되어야 할 연속적인 연산을 의미합니다. 1개 이상의 CRUD S QL SELECT, DELETE, UPDATE 등의 DML이 하나의 작업으로 DML 인 SQL 을 개발하고 JDBC 라이브러리를 사용 Transaction 을 실행합니다.
+이번장에서는 DBMS 사용을 위한 Transaction 을 추상화 하고 횡돤관심의 기능으로 제공하는 코드를 개발합니다.
+트랜잭션은 한번에 수행되어야 할 연속적인 연산을 의미합니다. 1개 이상의 CRUD SQL 문이 실행되고 비즈니스 로직의 처리 결과에 따라 commit 또는 rollback 이 적용됩니다. java 에서는 DBMS 의 Transaction 을 제어하기 위해 JDBC 를 정의합니다. JDBC 는 인터페이스로 구성된 라이브러리로 DBMS 를 개발하는 업체는 java 에서 업체가 개발한 DBMS 를 사용할 수 있도록 JDBC 가 정의한 인터페이스를 구현한 클래스를 제공합니다. 그래서 개발자는 쉽게 DBMS 를 사용할 수 있습니다.
 
 ![출처 : http://itwiki.kr/w/%ED%8A%B8%EB%9E%9C%EC%9E%AD%EC%85%98](http://itwiki.kr/images/1/1e/%ED%8A%B8%EB%9E%9C%EC%9E%AD%EC%85%98_%EC%83%81%ED%83%9C%EC%A0%84%EC%9D%B4%EB%8F%84.png)
 
