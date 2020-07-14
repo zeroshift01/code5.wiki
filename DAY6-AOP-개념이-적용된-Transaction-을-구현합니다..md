@@ -1,4 +1,4 @@
-이번장에서는 DBMS 사용을 위한 Transaction 코드를 구현합니다. 트랜잭션은 한번에 수행되어야 할 연속적인 연산을 의미하는데  DML 인 SQL 을 개발하고 JDBC 라이브러리를 사용 Transaction 을 실행합니다.
+이번장에서는 DBMS 사용을 위한 Transaction 코드를 구현합니다. 트랜잭션은 한번에 수행되어야 할 연속적인 연산을 의미합니다. 1개 이상의 CRUD S QL SELECT, DELETE, UPDATE 등의 DML이 하나의 작업으로 DML 인 SQL 을 개발하고 JDBC 라이브러리를 사용 Transaction 을 실행합니다.
 
 ![출처 : http://itwiki.kr/w/%ED%8A%B8%EB%9E%9C%EC%9E%AD%EC%85%98](http://itwiki.kr/images/1/1e/%ED%8A%B8%EB%9E%9C%EC%9E%AD%EC%85%98_%EC%83%81%ED%83%9C%EC%A0%84%EC%9D%B4%EB%8F%84.png)
 
