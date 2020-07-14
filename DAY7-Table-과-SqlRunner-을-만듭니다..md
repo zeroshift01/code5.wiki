@@ -1,33 +1,20 @@
 ```java
-/**
- * @author seuk
- */
-public class Comm001D {
-
-	/**
-	 * @param pageNo
-	 * @return
-	 * 
-	 *         리스트 조회
-	 */
-	List<Map<String, String>> comm00101() {
-
-		Box box = Box.getThread();
-		String pageNo = box.s("pageNo");
-
-		Map<String, String> hm = new HashMap<String, String>();
-		List<Map<String, String>> list = new ArrayList<Map<String, String>>();
-
-		list.add(hm);
-
-		return list;
-	}
+Map<String, String> hm = new HashMap<String, String>();
+List<Map<String, String>> list = new ArrayList<Map<String, String>>();
+list.add(hm);
 ```
-- Comm001D.comm00101 는 게시물의 리스트를 보여주기 위해 SQL 을 수행후 결과를 컬랙션 객체로 가공 반환합니다. SQL 을 사용 조회한 데이터는 테이블 형태이고 테이블형태로 구성하기 위해 컬랙션 객체인 Map 과 List 를 사용했습니다.
-- 컬랙션 객체는 동적으로 생성되는 객체를 관리하기에 좋지만 구현하고 사용하는 코드는 복잡합니다. 또한 컬랙션 객체에 숨어 있는 null 때문에 오류가 발생하기도 하고 무었보다 컬랙션 자체의 성능 문제도 무시하지는 못합니다.
-- 또한 의외로 발생되는 문제는 컬랙션 객체에 과도한 객체가 입력되 발생되는 메모리 부족문제입니다. 메모리 부족문제는 시스템장애로 발전하게 되지만 컬랙션 객체의 제한기능이 거의 없어 수정이 어렵습니다.
 
-```Table
+컬랙션 객체는 동적으로 생성되는 객체들을 배열, 맵 등의 형태로 관리할 수 있게 해줍니다. 배열은 배열에 필요한 크기를 알고 있어야 하고 배열을 선언한 만큼 컴퓨터 자원을 사용하지만 컬랙션 객체는 객체를 컬랙션 객체에 담을때만 자원을 사용합니다.
+
+DAY5 에서는 DBMS SQL 을 사용할 수 있는 Connection 객체를 만들었습니다. SQL 집합으로 구성된 데이터를 제어하는 언어로 SELECT 문을 사용한 데이터는 컬럼정보가 있는 레코드의 집합 즉 테이블 형태로 조회됩니다.
+
+테이블 형태의 데이터는 컬랙션 객체중 List 와 Map 을 구성해 관리가 가능합니다. 하지만 2개의 컬랙션 객체를 섞으면 코드가 복잡해지고 의도하지 않은 컬랙션 객체에서 반환되는 객체의 형변환 문제가 생깁니다. 더욱 컬렉션 객체로 제어되는 동적으로 생성된 객체중 null 인 객체가 있어 관련 코드는 더 복잡해집니다. 또한 컬랙션 자체의 성능문제와 과도하게 추가되는 객체로 인한 메모리 부족 문제도 만날 수 있습니다.
+
+이번 DAY6 에서는 컬랙션 객체의 단점인 복잡성과 형변환 문제등을 제거하고 장점인 유연함을 가진 Table 을 만들어 보겠습니다.
+
+
+# Table.java
+```java
 package com.code5.fw.data;
 
 import java.math.BigDecimal;
