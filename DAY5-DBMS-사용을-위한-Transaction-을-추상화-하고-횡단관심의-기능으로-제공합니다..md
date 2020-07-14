@@ -10,7 +10,8 @@ JDBC 라이브러리는 DBMS 솔류션 업체와 개발자 사이에서 DBMS 기
 - Transaction 은 5개의 상태로 구분할 수 있습니다. Transaction 활성 상태로 시작합니다. DBMS 에 연결하고 SQL 을 실행할 준비가 된 상태입니다.이후 SQL 을 사용 비즈니스 로직을 처리하고 비즈니스 로직이 처리 결과를 성공 또는 실패로 판단 후 완료(commiitted) 또는 철회(Aborted) 로 Transaction 상태를 변경합니다.
 - JDBC 라이브러리는 Transaction 5개 상태를 쉽게 확인하고 이용할 수 있는 기능을 제공합니다. 하지만 비즈니스 로직에 JDBC 라이브러리를 이용한 코드가 있으면 코드가 복잡해지는 문제가 있습니다. 이를 해결하기 위해 이미 훌륭하게 추상화된 JDBC 를 프레임워크 관점에서 추상화 하겠습니다.
 
-```
+# Transaction.java
+```java
 package com.code5.fw.db;
 
 import java.sql.Connection;
