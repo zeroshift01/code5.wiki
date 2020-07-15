@@ -30,9 +30,9 @@ DBMS_DEFAULT_NAME=com.code5.fw.db.Transaction_SQLITE_POOL
 # 첨부파일이 저장될 위치
 UPLOAD_FILE_URL = C:/public/files/
 ```
-- 의존성은 A 모듈이 B 모듈의 기능을 사용할때 A 는 B 를 의존한다고 합니다. 그리고 의존성을 주입한다는 이야기는 A 모듈이 B 모듈의 기능을 사용하도록 구성한다는 뜻입니다.
+- 의존성은 A 모듈이 B 모듈의 기능을 사용할때 A 는 B 를 의존한다고 합니다. 그리고 의존성을 주입한다는 이야기는 A 모듈이 B 모듈의 기능을 사용할 수 있도록 함을 의미합니다.
 - init.properties 파일에 DBMS_NAME 는 MasterController 가 실행될때 사용할 DBMS 의존성 정보를 가지고 있습니다. 이를 활용 MasterController 클래스가 컴파일 되지 않아도 실행 시점에 유연하게 DBMS 객체를 지정할 수 있습니다.
-- 의존성 정보는 xml, text 또는 DB 테이블등 어떤 형태라도 관리가 가능합니다. 쉽게 읽을 수 있고 변경이 가능한 형태로 선택하세요. 개인적으로 xml 형태를 싫어하고 DB 테이블을 선호합니다.
+- 의존성 정보는 xml, text 또는 DB 테이블등 어떤 형태라도 관리가 가능합니다. 쉽게 읽을 수 있고 변경이 가능한 형태로 선택하세요. 개인적인 취향은 xml 을 가장 싫어하고 DB 테이블을 좋아합니다
 - xml 이나 DB 테이블이 아닌 properties 파일을 사용한 이유는 의존성 정보로 전달된 DBMS_NAME 은 WAS 가 처음 구동될때 한번만 필요하기 때문입니다. 실행중 DBMS_NAME 이 변경된다는 건 서비스의 장애로 발전될 수 있습니다. 따라서 한번 읽은 정보를 변경 없이 재사용 할 수 있는 properties 을 사용 합니다.
 
 # InitProperty.java
@@ -116,11 +116,8 @@ public class InitProperty {
 - 의존성 정보가 있는 init.properties 읽을 클래스를 만들었습니다.
 - 오류가 없는 프로그램은 없습니다. 그리고 모든 오류에 대한 대안을 구성하는 것도 불가능합니다.
 - InitProperty 클래스도 오류가 발생할 수 있습니다. init.properties 를 찾지 못하거나 의존성 정보로 활용될 DBMS_NAME, DBMS_DEFAULT_NAME 값이 null 이거나 값 자체가 잘못 될 수 있습니다.
-- 따라서 InitProperty 클래스는 모니터링을 통한 오류확인으로 관리합니다. WAS 구동시 DBMS 연결이 안되거나 첨부파일이 저장 안됨을 확인해야 합니다. InitProperty 클래스를 믿는게 아닌 InitProperty 를 사용한 모든 서비스가 정상인지 확인합니다.
+- 따라서 InitProperty 클래스는 모니터링을 통한 오류확인으로 관리합니다. WAS 구동시 DBMS 연결이 안되거나 첨부파일이 저장 안됨을 확인해야 합니다. InitProperty 클래스와  InitProperty 에서 제공되는 데이터를 믿는게 아닌 InitProperty 를 사용한 모든 서비스가 정상인지 확인하는 방법으로 InitProperty 클래스로 발생될 수 있는 오류를 제거합니다.
 
-
-
-그래서 오류에 예시점에 한번만 모니터링 하는게 
 
  
 # 
