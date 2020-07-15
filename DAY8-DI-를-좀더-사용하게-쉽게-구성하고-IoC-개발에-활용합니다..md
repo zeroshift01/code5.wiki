@@ -95,14 +95,10 @@ public class MasterControllerD {
 	 * @return
 	 * @throws SQLException
 	 */
-	Box getController(String KEY) throws SQLException {
+	Box getController(String URL) throws SQLException {
 
 		Box box = Box.getThread();
-
-		// [2]
-		box.put("KEY", KEY);
-
-		// [3]
+		box.put("URL", URL);
 		return Sql.getSql().getTable(FORM_NO_01).getBox();
 	}
 
@@ -117,16 +113,11 @@ public class MasterControllerD {
 	Box getView(String KEY) throws SQLException {
 
 		Box box = Box.getThread();
-
-		// [2]
 		box.put("KEY", KEY);
-
-		// [3]
 		return Sql.getSql().getTable(FORM_NO_02).getBox();
 	}
 
 }
-
 ```
 - 처음 개발하는 DAO 입니다. DAO 는 MVC 아키텍쳐 패턴에서 모델(데이터)를 관리하는 역할을 합니다. 관리하는 모델은 Table 또는 Box 형태로 생성되고 컨트롤러와 뷰에 전달합니다.
 - [1] [2] 컨트롤러와 뷰의 의존성 정보를 Box 로 가져옵니다. 가져온 의존성 정보는 의존성 주입에 사용됩니다.
