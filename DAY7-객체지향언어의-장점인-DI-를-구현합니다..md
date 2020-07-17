@@ -34,8 +34,8 @@ UPLOAD_FILE_URL = C:/public/files/
 - 의존성은 A 모듈이 B 모듈의 기능을 사용할때 A 는 B 를 의존한다고 합니다. 그리고 의존성을 주입한다는 이야기는 A 모듈이 B 모듈의 기능을 사용할 수 있도록 함을 의미합니다.
 - init.properties 파일은 프레임워크가 실행될때 필요한 정보를 가지고 있습니다. 그중 DBMS_NAME_WAS 는 MasterController 가 수행시 DBMS로 사용될 객체의 정보를 가지고 있습니다. 
 - 이정보를 활용 MasterController 클래스의 코드 변경 없이 DBMS 객체를 유연하게 지정할 수 있습니다.
-- 의존성 정보는 xml, text 또는 DB 테이블등 어떤 형태라도 관리가 가능합니다. 쉽게 읽고 쓸 수 있는 파일을 선택하면 됩니다. 개인적으로 xml 보다 DB 테이블로 의존성 정보를 관리하지만 properties 를 사용한 이유는 properties 특성때문입니다. properties 파일은 한번 읽은 후 properties 파일이 변경되더라도 관련 내용을 다시 읽지 않습니다.
-- DBMS_NAME_WAS 는 WAS 수행중 변경되서는 안됩니다. 따라서 properties 특성을 이용 WAS 에서 사용하는 DBMS 의존성 정보를 그대로 유지시킵니다.
+- 의존성 정보는 xml, text 또는 DB 테이블등 어떤 형태라도 관리가 가능합니다. 쉽게 읽고 쓸 수 있는 파일을 선택하면 됩니다. 개인적으로 xml 보다 DB 테이블로 의존성 정보를 관리하지만 properties 를 사용한 이유는 properties 특성때문입니다. properties 파일을 찾기 위해 절대경로가 필요 없고, properties 파일을 한번 읽으면 properties 
+ 파일이 변경되더라도 다시 읽지는 않습ㄴ디ㅏ. 그래서 properties 특성을 이용 WAS 에서 사용하는 DBMS 의존성 정보를 그대로 유지시킵니다.
 
 # InitProperty.java
 ```java
