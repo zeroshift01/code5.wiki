@@ -415,8 +415,9 @@ public class Sql {
 }
 
 ```
-- [1] AOP 로 제공된 Box 는 코드를 쉽게 만들지만 원하지 않는 값이 공유된다는 문제가 있습니다.  MasterControllerD.getController() 에서 사용하는 KEY 문자열과 Mng001D.mng00110() 에서 사용하는 KEY 문자는 다르지만 AOP 때문에 똑같은 값이 제공되는 오류가 발생합니다. 그래서 MasterControllerD.getController() 때문에 따라서 Box 를 AOP 에서 제공한 객체가 아닌 local 객체로 바꿉니다.
+- [1] AOP 로 제공된 Box 는 코드를 쉽게 만들지만 원하지 않는 값이 공유된다는 문제가 있습니다.  MasterControllerD.getController() 에서 사용하는 KEY 문자열과 Mng001D.mng00110() 에서 필요로 하는 KEY 의 값은 다르지만 AOP 로 제공되는 Box 때문에 똑같은 값을 사용하는 오류가 발생합니다. 그래서 이를 해결하기 위해 MasterControllerD.getController() 에서 Box 를 직접 생성 후 KEY 값을 전달합니다.
 - [2] Sql 클래스에서 AOP 가 아닌 외부에서 만든 Box 객체를 파라메터로 받는 메소드를 추가합니다.
+- 비즈니스 로직에 사용되는 KEY 값과 콘트롤러의 기능을 주입하기 위해 사용하는 값은 KEY 가 같지만 다른 값을 사용하게 됩니다.
 
 - DAY9 마무리
 
