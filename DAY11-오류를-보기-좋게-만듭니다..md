@@ -1,6 +1,93 @@
-어느덧 프레임워크를 이용해 비즈니스 로직을 구현할 정도로 프레임워크 코드를 만들었습니다. 
+어느덧 프레임워크는 비즈니스 로직을 구현할 수 있을 정도로 개선이 되었습니다. 그런데 재밌게 비즈니스 로직을 구현하다 보면 흔하게 접하는 화면이 있습니다.
 
 ![](https://postfiles.pstatic.net/MjAyMDA3MjFfMTg0/MDAxNTk1MzM0MDU1MDQz.zlbFoDkSqoj4XPpXh-5iJTVk7MQtnd0W_4JeZ_2tgoEg.o7amQ3_3vUrSpWxQCeeO1T8rnkM-xPbqNBacrCBGLqMg.PNG.skmpro/image.png?type=w966)
 
-- 사용자는 내부 서버 오류, 특히 500 에러를 보기 싫어합니다. 완성되지 않은 서비스로 생각할 수 있습니다.
-- 에러정보로 공격에 필요한 정보를 얻을 수 있습니다. 서버는 tomcat 을 사용하고 있고 com.code5.fw 패키지를 사용하는 프로그램임을 알 수 있습니다. tomcat 서버와 com.code5 프레임워크 취약점을 노려 공격할 가능성이 있습니다.
+바로 오류 화면입니다. 오류화면은 개발자가 쉽게 오류에 대한 정보를 쉽게 확인할 수 있도록 발생한 시점과 관련된 클래스, 메소드 정보를 표현합니다. 이런 정보를 stack trace 라고 하고 WAS 는 오류가 발생하면 기본으로 stack trace 정보를 출력하게 되어 있습니다.
+
+그런데 stack trace 는 개발자만 필요한 정보입니다. 개발자가 아닌 사용자에게 보여줄때 여러가지 문제가 있습니다.
+
+1. 내가 이용할 서비스가 아직 개발중이고 오류가 많은 서비스로 보일 수 있습니다.
+3. 에러정보로 공격에 필요한 정보를 얻을 수 있습니다. stack trace 를 통해 tomcat 을 사용하고 있고 com.code5.fw 패키지를 사용하는 프로그램임을 알 수 있습니다. tomcat 서버와 com.code5 프레임워크 취약점을 노려 서비스를 공격할 수 있습니다.
+
+그래서 이번 DAY 에서는 Exception 처리를 하겠습니다.
+
+먼저 Exception 종류에 대해 이야기 하면
+
+- 1. RunTimeException
+-- ㄹㄴㅇ머ㅏㅣㄻㅇ너ㅏㅣ
+
+2. RunTimeException 이 아닌 
+프로그램 어딘가에서 발생한 Exception 를 처리해야 합니다. 호출한 메소드에 Exception 을 처리하라고 전달하거나 try, catch 문으로 Exception 발생시 처리합니다.
+
+# BizException.java
+```
+package com.code5.fw.exception;
+
+import java.io.PrintWriter;
+import java.io.StringWriter;
+
+/**
+ * 
+ * [1]
+ * 
+ * @author seuk
+ */
+public class BizException extends Exception {
+
+	/**
+	 * 
+	 */
+	private Exception exception = null;
+
+	/**
+	 * 
+	 */
+	private static final long serialVersionUID = 1L;
+
+	/**
+	 * @param exception
+	 */
+	public BizException(Exception exception) {
+		this.exception = exception;
+	}
+
+	/**
+	 * 
+	 * [2]
+	 * 
+	 * @return
+	 */
+	public String printError() {
+		PrintWriter pw = new PrintWriter(new StringWriter());
+		try {
+			this.exception.printStackTrace(pw);
+		} catch (Exception ex) {
+			ex.printStackTrace();
+		} finally {
+			pw.close();
+		}
+		return pw.toString();
+	}
+}
+```
+# SessionException.java
+```java
+package com.code5.fw.exception;
+
+/**
+ * [3]
+ * @author seuk
+ */
+public class SessionException extends Exception {
+
+	/**
+	 * 
+	 */
+	private static final long serialVersionUID = 1L;
+
+}
+```
+- [1] BizException 은 콘트롤러에서 비즈니스 로직을 수행중 발생하는 Exception 을 처리하는 클래스 입니다. 콘트롤러에서 발생시킨 Exception 객체를 멤버 객체로 가지고 있습니다.
+- [2] 콘트롤러에서 발생시킨 Exception 의 printStackTrace() 정보를 String 문자로 출력하는 메소드 입니다. 해당 메소드를 실행하면 어디에서 어떤 기능을 수행하다 오류가 발생했는지 확인 가능합니다.
+- [3] SessionException 은 로그인 하지 않은 사람이 서비스를 호출 했을때 발생하는 오류에 사용됩니다.
+- Exception 종류는 
