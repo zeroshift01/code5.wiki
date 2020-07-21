@@ -1,8 +1,14 @@
-어느덧 프레임워크는 비즈니스 로직을 구현할 수 있을 정도로 개선이 되었습니다. 그런데 재밌게 비즈니스 로직을 구현하다 보면 흔하게 접하는 화면이 있습니다.
+비즈니스 로직을 구현하고 테스트 하다보면 자주 접하는 화면입니다.
 
 ![](https://postfiles.pstatic.net/MjAyMDA3MjFfMTg0/MDAxNTk1MzM0MDU1MDQz.zlbFoDkSqoj4XPpXh-5iJTVk7MQtnd0W_4JeZ_2tgoEg.o7amQ3_3vUrSpWxQCeeO1T8rnkM-xPbqNBacrCBGLqMg.PNG.skmpro/image.png?type=w966)
 
-바로 Exception 정보를 보여주는 화면입니다. Exception 은 java 코드가 실행
+우리가 만드는 프레임워크은 오류가 발생시 단순하게 Exception 발생시켰습니다. java 에서 Exception 처리는 간단합니다. Exception 이 발생한 위치와 관련된 클래스, 메소드 정보를 
+
+
+오류는 2가지가 있습니다. 개발자가 만든 로직
+오류가 발생하면 발생한 이후 코드는 실행되지 않도록 종료하거나 Exception 을 발생시키
+
+java 는 바로 Exception 정보를 보여주는 화면입니다. Exception 은 java 코드가 실행
 오류화면은 개발자가 쉽게 오류에 대한 정보를 쉽게 확인할 수 있도록 발생한 시점과 관련된 클래스, 메소드 정보를 표현합니다. 이런 정보를 stack trace 라고 하고 WAS 는 오류가 발생하면 기본으로 stack trace 정보를 출력하게 되어 있습니다.
 
 그런데 stack trace 는 개발자만 필요한 정보입니다. 개발자가 아닌 사용자에게 보여줄때 여러가지 문제가 있습니다.
