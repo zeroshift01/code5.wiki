@@ -7,7 +7,7 @@
 
 오늘은 인증과 접근제어를 구현하겠습니다.
 
-# Sess
+# SessionB.java
 ```java
 package com.code5.fw.data;
 
@@ -138,3 +138,70 @@ public class SessionB implements Serializable {
 - 따라서 SessionB 는 Serializable 구현하도록 선언해 객체직렬화 대상임을 알게 해줍니다.
 - serialVersionUID 는 직렬화된 객체를 식별할 수 있는 키 정보입니다. 선언하지 않아도 웹서비스 환경에서는 문제가 발생하지 않지만 컴파일 경고를 제거하기 위해 디폴트로 선언합니다.
 
+# Com003.java
+```java
+
+	/**
+	 * 로그인 처리
+	 * 
+	 * [1]
+	 * 
+	 * @return
+	 */
+	public String com00311() throws Exception {
+
+		Box box = Box.getThread();
+
+		String PIN = box.s("PIN");
+
+		Com003D dao = new Com003D();
+
+		Table com00311_1 = dao.com00311_1();
+
+		// [2]
+		if (com00311_1.size() != 1) {
+			box.put("ret", "아이디가 없거나 패스워드가 일치하지 않습니다.");
+			return MasterController.execute("com00310");
+		}
+
+		Box thisUser = com00311_1.getBox();
+
+		// [3]
+		if (!PIN.equals(thisUser.s("PIN"))) {
+
+			box.put("ret", "아이디가 없거나 패스워드가 일치하지 않습니다.");
+
+			// [4]
+			if (dao.com00311_2() != 1) {
+				throw new Exception();
+			}
+
+			return MasterController.execute("com00310");
+		}
+
+		// [5]
+		int FAIL_CNT = thisUser.getInt("FAIL_CNT");
+		if (FAIL_CNT > 5) {
+			box.put("ret", "패스워드를 5회 이상 실패하였습니다.");
+			return MasterController.execute("com00310");
+		}
+
+		String ID = thisUser.s("ID");
+		String AUTH = thisUser.s("AUTH");
+
+		// [6]
+		SessionB user = new SessionB(ID, AUTH);
+		box.setSessionB(user);
+
+		// [7]
+		if (dao.com00311_3() != 1) {
+			throw new Exception();
+		}
+
+		return MasterController.execute("com00320");
+
+	}
+```
+- [1] Com003.com00311() 메소드는 사용자가 입력한 아이디/패스워드를 가지고 인증을 하는 비즈니스 로직입니다. 로그인은 중요한 프로세스 입니다. 데이터를 확인하는 평범한 처리 흐름이지만 
+- [2] 입력한 ID 에 맞는 사용자가 없는 경우입니다. AOP 개념이 적용된 Box 는 사용자가 입력한 ID 를 파라메터로 전달하지 않아도 알아서 SQL 에 전달됩니다.
+- [3] BZ_ID 에서 정보를 가져온 후 입력한 패스워드를 비교합니다. [2] [3] 으로 흘러가는 사용자 인증 패턴은 중요합니다.
