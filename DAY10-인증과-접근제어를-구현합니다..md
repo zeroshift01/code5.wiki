@@ -1,7 +1,7 @@
-웹서비스는
+인증과 접근제어는 웹서비스 먼저 인증과 접근제어의 개념을 설명하면
 
-인증 : 사용자가 누군지 확인
-접근제어 : 사용자가 사용할 자원이 맞는지 확인
+- 인증 : 사용자가 누군지 확인
+- 접근제어 : 사용자가 사용할 자원이 맞는지 확인
 
 지금 구현할 기능으로 다시 설명하면 인증은 아이디/패스워드를 확인하는 과정이고 접근제어는 인증된 사용자의 정보를 가지고 호출할 서비스가 가능한지 점검하는 과정입니다.
 
@@ -202,6 +202,234 @@ public class SessionB implements Serializable {
 
 	}
 ```
-- [1] Com003.com00311() 메소드는 사용자가 입력한 아이디/패스워드를 가지고 인증을 하는 비즈니스 로직입니다. 로그인은 중요한 프로세스 입니다. 데이터를 확인하는 평범한 처리 흐름이지만 
-- [2] 입력한 ID 에 맞는 사용자가 없는 경우입니다. AOP 개념이 적용된 Box 는 사용자가 입력한 ID 를 파라메터로 전달하지 않아도 알아서 SQL 에 전달됩니다.
-- [3] BZ_ID 에서 정보를 가져온 후 입력한 패스워드를 비교합니다. [2] [3] 으로 흘러가는 사용자 인증 패턴은 중요합니다.
+- [1] Com003.com00311() 메소드는 입력한 아이디와 와 패스워드를 가지고  하는 사용자 인증을 하는 비즈니스 로직입니다. 많은 개발자들이 하는 실수중 하나는 아이디와 패스워드를 하나의 SQL 작성하고 검색된 결과에 따라 인증 처리를 하는 것입니다.
+- [2] [3] [5] 한번의 SQL 로 인증을 하게 되면 무차별 대입 공격(brute force attack)을 방어하기 어렵습니다. 웹서비스의 특성은 무차별 대입 공격을 차단하기 어렵습니다. 따라서 사용자 인증에서 중요한 건 무차별 대입 공격을 기록하는 것입니다.  아이디에 맞는 정보가 있는지 확인 후 패스워드가 맞는지 확인합니다. 그리고 패스워드가 틀릴경우 인증실패 횟수를 증가시키는 패턴으로 개발해야 합니다. 그래서 공격자가 운이 좋게 패스워드를 맞추더라도 로그인을 할 수 없도록 차단해야 합니다.
+- [6] 인증이 된 사용자 정보중 ID 와 AUTH 2가지를 꺼내 SessionB 로 생성 서버 세션에 저장합니다. 서버 세션에 저장된 SessionB 객체는 쉽게 다른 비즈니스 로직에서 사용될 수 있습니다.
+
+# MasterController.java
+```java
+package com.code5.fw.web;
+
+import java.io.IOException;
+import java.lang.reflect.Constructor;
+import java.lang.reflect.Method;
+
+import javax.servlet.RequestDispatcher;
+import javax.servlet.ServletException;
+import javax.servlet.http.HttpServlet;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+
+import com.code5.fw.data.InitProperty;
+import com.code5.fw.data.SessionB;
+import com.code5.fw.db.Transaction;
+
+/**
+ * @author seuk
+ *
+ */
+public class MasterController extends HttpServlet {
+
+	/**
+	 * 
+	 */
+	private static final long serialVersionUID = 1L;
+
+	@Override
+	protected void service(HttpServletRequest request, HttpServletResponse response)
+			throws ServletException, IOException {
+
+		try {
+
+			String DBMS_NAME_WAS = InitProperty.DBMS_NAME_WAS();
+			Transaction transaction = Transaction.getTransaction(DBMS_NAME_WAS);
+			TransactionContext.setThread(transaction);
+
+			Box box = new BoxHttp(request);
+			Box.setThread(box);
+
+			String KEY = request.getPathInfo().substring(1);
+
+			String JSP_KEY = execute(KEY);
+
+			MasterControllerD dao = new MasterControllerD();
+			Box view = dao.getView(JSP_KEY);
+			String JSP = view.s("JSP");
+
+			RequestDispatcher dispatcher = request.getRequestDispatcher(JSP);
+			dispatcher.forward(request, response);
+
+			TransactionContext.getThread().commit();
+
+		} catch (Exception ex) {
+
+			TransactionContext.getThread().rollback();
+			throw new ServletException(ex);
+
+		} finally {
+
+			TransactionContext.removeThread();
+			Box.removeThread();
+		}
+
+	}
+
+	/**
+	 * 
+	 * @param url
+	 * @return
+	 * @throws Exception
+	 */
+	public static String execute(String KEY) throws Exception {
+
+		MasterControllerD dao = new MasterControllerD();
+
+		Box controller = dao.getController(KEY);
+
+		// [1]
+		boolean checkUrlAuth = checkUrlAuth(controller);
+		if (!checkUrlAuth) {
+			throw new Exception();
+		}
+
+		String CLASS_NAME = controller.s("CLASS_NAME");
+		String METHOD_NAME = controller.s("METHOD_NAME");
+
+		@SuppressWarnings("rawtypes")
+		Class newClass = Class.forName(CLASS_NAME);
+
+		@SuppressWarnings({ "rawtypes", "unchecked" })
+		Constructor constructor = newClass.getConstructor();
+
+		Object instance = constructor.newInstance();
+
+		Method method = instance.getClass().getDeclaredMethod(METHOD_NAME);
+		String JSP_KEY = (String) method.invoke(instance);
+		return JSP_KEY;
+
+	}
+
+	/**
+	 * @param controller
+	 * @return
+	 * @throws Exception
+	 */
+	private static boolean checkUrlAuth(Box controller) throws Exception {
+
+		
+		String SESSION_CHECK_YN = controller.s("SESSION_CHECK_YN");
+		
+		// [2]
+		if (!"Y".equals(SESSION_CHECK_YN)) {
+			return true;
+		}
+
+		Box box = Box.getThread();
+		SessionB user = box.getSessionB();
+		if (user == null) {
+			// [3]
+			throw new Exception();
+		}
+
+		// [4]
+		String AUTH = controller.s("AUTH");
+
+		if ("".equals(AUTH)) {
+			return true;
+		}
+
+		if (AUTH.indexOf(user.getAuth()) >= 0) {
+			return true;
+		}
+
+		// [5]
+		return false;
+
+	}
+
+	/**
+	 * 
+	 * [6]
+	 * 
+	 * @param KEY
+	 * @return
+	 * @throws Exception
+	 */
+	public static boolean checkUrlAuth(String KEY) throws Exception {
+
+		MasterControllerD dao = new MasterControllerD();
+
+		Box controller = dao.getController(KEY);
+
+		return checkUrlAuth(controller);
+
+	}
+}
+
+```
+- 접근제어를 위해 FW_CONTROLLER 테이블의 필드를 추가했습니다.  SESSION_CHECK_YN 은 인증된 사용자만이 접근할 수 있는 서비스고 AUTH 는 권한코드 정보를 가지고 있습니다. 2개의 필드는 접근제어를 위한 정보로 사용됩니다.
+- [1] 코드 가독성을 위해 checkUrlAuth 메소드를 분리했습니다. checkUrlAuth 라 false 일경우 사용할 수 없는 서비스로 판단 Exception 을 발생시킵니다.
+- [2] SESSION_CHECK_YN 가 Y 일 경우 접근제어를 수행합니다.
+- [3] SessionB 가 null 이라는 것은 사용자가 인증을 안했다는 뜻 입니다.  Exception 처리를 합니다.
+- [4] SessionB  에 있는 퀀한코드와 서비스에 등록된 권한코드가 일치하는지 확인합니다.
+- [5] 여기까지 오면 서비스에 대한 접근을 할 수 없다는 의미입니다. if return 패턴은 코드를 쉽게 만듭니다.
+- [6] 접근할 수 없는 서비스를 미리 알고 있으면 코드가 쉬워집니다. checkUrlAuth() 는 URL 를 통해 로그인한 사용자가 사용할 수 있는 서비스인지 판단할 수 있게 해주는 메소드입니다.
+- 인증과 접근제어는 정보처리시스템에서 중요한 기능입니다. 그래서 프레임웍은 인증과 접근제어 기능을 횡단관점에서 제공하고 유연하게 제어할 수 있게 해줍니다. 우리는 Box.getSessionB() 메소드를 통해 횡단관점에서 인증정보를 제공하고 FW_CONTROLLER 테이블을 사용 유연하게 접근제어를 설정할 수 있습니다.
+
+
+# Com003.java
+```java
+
+	/**
+	 * 
+	 * [8]
+	 * 
+	 * 로그인 후 화면
+	 * 
+	 * @return
+	 * @throws Exception
+	 */
+	public String com00320() throws Exception {
+
+		Box box = Box.getThread();
+		boolean is_mng00110 = MasterController.checkUrlAuth("mng00110");
+		box.put("is_mng00110", is_mng00110);
+
+		return "com00320";
+	}
+```
+``` jsp
+<%@page import="com.code5.fw.data.SessionB"%>
+<%@page import="com.code5.fw.web.Box"%>
+<%@ page contentType="text/html; charset=UTF-8"%>
+<%
+	Box box = Box.getThread();
+	SessionB user = box.getSessionB();
+	
+	boolean is_mng00110 = box.getBoolean("is_mng00110");
+%>
+<html><head>
+<script type="text/javascript">
+</script>
+<body>
+
+로그인 후 화면
+<br>
+<br>ID : <%=user.getId() %>
+<br>AUTH : <%=user.getAuth() %>
+
+[9]
+<br> 관리자화면 이동 가능 <%=is_mng00110 %>
+<%if(is_mng00110)) %>
+	<a href="/waf/mng00110">mng00110 서비스 이동</a>
+<%} %>
+
+</body>
+</head></html>
+
+
+
+```
+
+- [8] MasterController.checkUrlAuth() 메소드를 사용 로그인 한 사용자가 관리자 기능을 사용할 수 있는지 확인합니다. 
+- [9] 콘트롤러에서 가져온 접근제어 정보를 활용합니다. 접근제어기능을 프레임웍에서 제공하지 않으면 발생하는 문제는 [9] 처럼 링크가 안보이게 하는 로직은 잘 구현하지만 실제 서비스를 사용할때 권한을 체크하는 로직은 누락될 수 있다는 겁니다. MasterController.checkUrlAuth() 메소드는 화면의 제어와 실제 서비스 접근제어를 동시에 해결하는 장점이 있습니다.
