@@ -208,6 +208,42 @@ public class MasterController extends HttpServlet {
 - [5] 접근제어가 실패된 경우입니다. Exception 을 던져 프레임워크에서 알아서 처리하도록 합니다.
 - [6] 인증을 안한 사용자가 접속했을때 발생시키는 Exception 입니다. 특정 Exception 을 발생시키고 MasterController 에서 특정 Exception 에 대한 처리흐름이 필요할때 SessionException 경우처럼 Exception 클래스를 만들어 사용하면 됩니다.
 
+# error500.jsp
+```jsp
+<%@page import="java.io.PrintWriter"%>
+<%@ page contentType="text/html; charset=UTF-8"%>
+<%
+	Exception exception = (Exception) request.getAttribute("exception");
+
+	
+	String message = "알수 없는 오류가 발생했습니다.";
+	
+	if (exception != null) {
+		message = exception.getMessage();
+	}
+%>
+[1]
+아래는 사용자에게 보이는 정보입니다.
+<br>[<%=message %>]
+
+[2]
+<pre>
+아래는 개발자에게만 보이는 정보입니다.
+
+<%
+	if (exception != null) {
+		// [3]
+		exception.printStackTrace(new PrintWriter(out));	
+	}
+%>
+
+</pre>
+```
+- 에러가 발생했을때 사용자에게 보여주는 화면입니다.
+- [1] 모든 사용자에게 보여줍니다. 에러의 메세지만 출력합니다.
+- [2] 개발자를 위한 에러 메세지 입니다. 에러가 발생한 위치와 관련된 코드를 담고 있는 stackTrace 를 보여줍니다.
+- [3] MasterController.service() 에서 넘겨준 Exception 의 stackTrace 를 출력합니다.
+
 
 ![](https://postfiles.pstatic.net/MjAyMDA3MjJfNTEg/MDAxNTk1NDIyNTIzMTk3.txQ6k4q_UqI8j5U-2syfO1Xnr82-z5sONmf-LQTMViwg.adXUkhUJ5stVFIaWbtr6YQjzsGDDP-vLsuzdpgAnId4g.PNG.skmpro/image.png?type=w966)
 
@@ -216,6 +252,46 @@ public class MasterController extends HttpServlet {
 ![](https://postfiles.pstatic.net/MjAyMDA3MjJfNzgg/MDAxNTk1NDIyNTUyNzU3.ijhTCtXJvE1u7PoWQyqiSR_qV9VgRl83QqdIaF_kDWUg.q-uwpClEGLjq7xhpbB_22FgIXiTmGyjkL_I-oWYr0yYg.PNG.skmpro/image.png?type=w966)
 
 ![](https://postfiles.pstatic.net/MjAyMDA3MjJfMjAg/MDAxNTk1NDIyNTc4MDQy.cMHnplLc0-bcmMS5MlUCURopTr_qyfy3i3xLNslDohYg.9EJ716nJ2X_hj2a4Aefk9DUvuHUdt0cnzVWNJPJ_xGgg.PNG.skmpro/image.png?type=w966)
+
+
+# web.xml
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+
+<web-app>
+
+	<servlet>
+		<servlet-name>waf</servlet-name>
+		<servlet-class>com.code5.fw.web.MasterController
+		</servlet-class>
+	</servlet>
+
+	<servlet-mapping>
+		<servlet-name>waf</servlet-name>
+		<url-pattern>/waf/*</url-pattern>
+	</servlet-mapping>
+
+
+	<error-page>
+		<error-code>500</error-code>
+		<location>/WEB-INF/classes/com/code5/fw/jsp/error500.jsp</location>
+	</error-page>
+	
+	<error-page>
+		<error-code>400</error-code>
+		<location>/WEB-INF/classes/com/code5/fw/jsp/error500.jsp</location>
+	</error-page>
+	
+	<error-page>
+		<error-code>404</error-code>
+		<location>/WEB-INF/classes/com/code5/fw/jsp/error500.jsp</location>
+	</error-page>
+
+
+</web-app>
+```
+- 프레임워크에서 모든 예외처리를 할 수 없습니다. 서버에 없는 자원을 호출하거나 MasterController 를 사용하지 않고 jsp 를 직접 호출하는 경우도 있습니다. 그런 경우는 서블릿에서 읽어들이는 web.xml 구성중 에러페이지를 아까 만든 에러 페이지로 지정하면 됩니다.
+- 잘못된 자원의 호출이나 jsp 오류 발생시 error500.jsp 를 통해 사용자에게 에러 화면을 보여줘 의도하지 않은 서버의 민감정보 조회를 차단하게 합니다.
 
 
 - DAY11 마무리
