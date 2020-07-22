@@ -1,15 +1,7 @@
-비즈니스 로직을 구현하고 테스트 하다보면 자주 접하는 화면입니다.
+개발을 할때 가장 많이 보게 되는 화면입니다.
 
-![](https://postfiles.pstatic.net/MjAyMDA3MjFfMTg0/MDAxNTk1MzM0MDU1MDQz.zlbFoDkSqoj4XPpXh-5iJTVk7MQtnd0W_4JeZ_2tgoEg.o7amQ3_3vUrSpWxQCeeO1T8rnkM-xPbqNBacrCBGLqMg.PNG.skmpro/image.png?type=w966)
+![](https://postfiles.pstatic.net/MjAyMDA3MjJfMjY1/MDAxNTk1NDIwMjU4NjAz.wRlHy73eDHNsLTLkXZkZNUKG6I_lIJWVAT7Hu0d3mR4g.iFjnabi-ZEndEi-SvtzTEP1BWy3zigYrPETfRh9zNXIg.PNG.skmpro/image.png?type=w966)
 
-우리가 만드는 프레임워크은 오류가 발생시 단순하게 Exception 발생시켰습니다. java 에서 Exception 처리는 간단합니다. Exception 이 발생한 위치와 관련된 클래스, 메소드 정보를 
-
-
-오류는 2가지가 있습니다. 개발자가 만든 로직
-오류가 발생하면 발생한 이후 코드는 실행되지 않도록 종료하거나 Exception 을 발생시키
-
-java 는 바로 Exception 정보를 보여주는 화면입니다. Exception 은 java 코드가 실행
-오류화면은 개발자가 쉽게 오류에 대한 정보를 쉽게 확인할 수 있도록 발생한 시점과 관련된 클래스, 메소드 정보를 표현합니다. 이런 정보를 stack trace 라고 하고 WAS 는 오류가 발생하면 기본으로 stack trace 정보를 출력하게 되어 있습니다.
 
 그런데 stack trace 는 개발자만 필요한 정보입니다. 개발자가 아닌 사용자에게 보여줄때 여러가지 문제가 있습니다.
 
@@ -18,42 +10,65 @@ java 는 바로 Exception 정보를 보여주는 화면입니다. Exception 은 
 
 오류
 
-
-
-# Mng001.java
+# SessionException.java
 ```java
+package com.code5.fw.exception;
+
+/**
+ * 
+ * @author seuk
+ *
+ */
+public class SessionException extends Exception {
 
 	/**
 	 * 
-	 * [1]
-	 * 
-	 * @param box
-	 * @return
 	 */
-	public String mng00110() throws Exception {
-		
-		Box box = Box.getThread();
+	private static final long serialVersionUID = 1L;
 
-		if ("".equals(box.s("KEY"))) {
-			return "mng00110";
-		}
-
-		Mng001D dao = new Mng001D();
-		Box thisBox = dao.mng00110();
-
-		box.put("thisBox", thisBox);
-
-		return "mng00110";
-	}
+}
 ```
+- 로그인을 안한 사용자가 서비스를 호출했을때 발생시킬 Exception 입니다. 프로그램 수행중 예외 발생시 SessionException 일 경우 로그인 화면으로 이동하기 위해 만들었습니다.
+
 # MasterController.java
 ```java
+package com.code5.fw.web;
 
+import java.io.IOException;
+import java.lang.reflect.Constructor;
+import java.lang.reflect.Method;
+
+import javax.servlet.RequestDispatcher;
+import javax.servlet.ServletException;
+import javax.servlet.http.HttpServlet;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+
+import com.code5.fw.data.InitProperty;
+import com.code5.fw.data.SessionB;
+import com.code5.fw.db.Transaction;
+import com.code5.fw.exception.SessionException;
+
+/**
+ * @author seuk
+ *
+ */
+public class MasterController extends HttpServlet {
+
+	/**
+	 * 
+	 */
+	private static final long serialVersionUID = 1L;
+
+	/**
+	 * [1]
+	 */
 	@Override
 	protected void service(HttpServletRequest request, HttpServletResponse response)
 			throws ServletException, IOException {
 
-		// [2]
+		String JSP = null;
+
 		try {
 
 			String DBMS_NAME_WAS = InitProperty.DBMS_NAME_WAS();
@@ -69,101 +84,139 @@ java 는 바로 Exception 정보를 보여주는 화면입니다. Exception 은 
 
 			MasterControllerD dao = new MasterControllerD();
 			Box view = dao.getView(JSP_KEY);
-			String JSP = view.s("JSP");
-
-			RequestDispatcher dispatcher = request.getRequestDispatcher(JSP);
-			dispatcher.forward(request, response);
+			JSP = view.s("JSP");
 
 			TransactionContext.getThread().commit();
 
-			// [3]
-		} catch (Exception ex) {
+		} catch (SessionException ex) {
+
+			// [2]
+			JSP = "/WEB-INF/classes/com/code5/biz/com003/jsp/com00330.jsp";
+
+		} catch (Exception exception) {
 
 			TransactionContext.getThread().rollback();
-			throw new ServletException(ex);
+
+			// [3]
+			request.setAttribute("exception", exception);
+			JSP = "/WEB-INF/classes/com/code5/fw/jsp/error500.jsp";
+
+		} finally {
 
 			// [4]
-		} finally {
+			RequestDispatcher dispatcher = request.getRequestDispatcher(JSP);
+			dispatcher.forward(request, response);
+
 			TransactionContext.removeThread();
 			Box.removeThread();
 		}
 
 	}
-```
-- 
-- 메소드에 try-catch 코드를 쓰거나 메소드를 호출한 곳에서 처리하도록 Exception 을 전달하는 코드를 써야 합니다.
-
-1. RunTimeException (UnChecked Excption)
-
-# BizException.java
-```
-package com.code5.fw.exception;
-
-import java.io.PrintWriter;
-import java.io.StringWriter;
-
-/**
- * 
- * [1]
- * 
- * @author seuk
- */
-public class BizException extends Exception {
 
 	/**
 	 * 
-	 */
-	private Exception exception = null;
-
-	/**
-	 * 
-	 */
-	private static final long serialVersionUID = 1L;
-
-	/**
-	 * @param exception
-	 */
-	public BizException(Exception exception) {
-		this.exception = exception;
-	}
-
-	/**
-	 * 
-	 * [2]
-	 * 
+	 * @param url
 	 * @return
+	 * @throws Exception
 	 */
-	public String printError() {
-		PrintWriter pw = new PrintWriter(new StringWriter());
-		try {
-			this.exception.printStackTrace(pw);
-		} catch (Exception ex) {
-			ex.printStackTrace();
-		} finally {
-			pw.close();
-		}
-		return pw.toString();
-	}
-}
-```
-# SessionException.java
-```java
-package com.code5.fw.exception;
+	public static String execute(String KEY) throws Exception {
 
-/**
- * [3]
- * @author seuk
- */
-public class SessionException extends Exception {
+		MasterControllerD dao = new MasterControllerD();
+
+		Box controller = dao.getController(KEY);
+
+		boolean checkUrlAuth = checkUrlAuth(controller);
+		if (!checkUrlAuth) {
+			// [5]
+			throw new Exception("사용할 수 없는 서비스 입니다.");
+		}
+
+		String CLASS_NAME = controller.s("CLASS_NAME");
+		String METHOD_NAME = controller.s("METHOD_NAME");
+
+		@SuppressWarnings("rawtypes")
+		Class newClass = Class.forName(CLASS_NAME);
+
+		@SuppressWarnings({ "rawtypes", "unchecked" })
+		Constructor constructor = newClass.getConstructor();
+
+		Object instance = constructor.newInstance();
+
+		Method method = instance.getClass().getDeclaredMethod(METHOD_NAME);
+
+		String JSP_KEY = (String) method.invoke(instance);
+		return JSP_KEY;
+
+	}
+
+	/**
+	 * @param controller
+	 * @return
+	 * @throws Exception
+	 */
+	private static boolean checkUrlAuth(Box controller) throws Exception {
+
+		String SESSION_CHECK_YN = controller.s("SESSION_CHECK_YN");
+
+		if (!"Y".equals(SESSION_CHECK_YN)) {
+			return true;
+		}
+
+		Box box = Box.getThread();
+		SessionB user = box.getSessionB();
+		if (user == null) {
+			// [6]
+			throw new SessionException();
+		}
+
+		String AUTH = controller.s("AUTH");
+
+		if ("".equals(AUTH)) {
+			return true;
+		}
+
+		if (AUTH.indexOf(user.getAuth()) >= 0) {
+			return true;
+		}
+
+		return false;
+
+	}
 
 	/**
 	 * 
+	 * @param KEY
+	 * @return
+	 * @throws Exception
 	 */
-	private static final long serialVersionUID = 1L;
+	public static boolean checkUrlAuth(String KEY) throws Exception {
 
+		MasterControllerD dao = new MasterControllerD();
+
+		Box controller = dao.getController(KEY);
+
+		return checkUrlAuth(controller);
+
+	}
 }
 ```
-- [1] BizException 은 콘트롤러에서 비즈니스 로직을 수행중 발생하는 Exception 을 처리하는 클래스 입니다. 콘트롤러에서 발생시킨 Exception 객체를 멤버 객체로 가지고 있습니다.
-- [2] 콘트롤러에서 발생시킨 Exception 의 printStackTrace() 정보를 String 문자로 출력하는 메소드 입니다. 해당 메소드를 실행하면 어디에서 어떤 기능을 수행하다 오류가 발생했는지 확인 가능합니다.
-- [3] SessionException 은 로그인 하지 않은 사람이 서비스를 호출 했을때 발생하는 오류에 사용됩니다.
-- Exception 종류는 
+- [1] 모든 예외는 MasterController.service() 에서 처리합니다. Box 를 생성하고 Transaction 을 확보하고 컨트롤러를 선택하고 실행하는 모든 과정에서 발생한 예외를 하나의 메소드에서 처리합니다. 개발자는 Exception 처리를 위한 코드를 만들지 않아도 됩니다. 우리가 만드는 프레임웍에서 자동으로 처리해줍니다.
+- [2] SessionException 은 인증이 안된 사용자가 서비스를 접속할 때 발생하는 Exception 입니다. 로그인 창으로 이동할 수 있도록 JSP 를 지정합니다.
+- [3] 예외가 발생하면 Transaction 은 rollback 합니다. 그리고 예외가 발생한 정보를 처리할 jsp 를 지정합니다.
+- [3] APM(WAS 상태모니터링 툴) 을 사용하다 보면 비즈니스 로직에서 발생시킨 Exception 확인됩니다. 문제는 자주 발생되는 비즈니스 로직의 Exception 때문에 서버 자체의 오류 확인이 어려워지는 경우가 있습니다. 비즈니스 로직에서 발생시킨 Exception 은 프레임워크 영역에서 마무리 해야 합니다. catch (Exception exception) 문은 모든 Exception 을 WAS 가 아닌 프레임워크에서 처리하게 해줍니다.
+- [4] Exception 이 발생하건 정상 처리되건 RequestDispatcher.forward() 메소드는 수행됩니다. 
+- [5] 접근제어가 실패된 경우입니다. Exception 을 던져 프레임워크에서 알아서 처리하도록 합니다.
+- [6] 인증을 안한 사용자가 접속했을때 발생시키는 Exception 입니다. 특정 Exception 을 발생시키고 MasterController 에서 특정 Exception 에 대한 처리흐름이 필요할때 SessionException 경우처럼 Exception 클래스를 만들어 사용하면 됩니다.
+
+
+![](https://postfiles.pstatic.net/MjAyMDA3MjJfNTEg/MDAxNTk1NDIyNTIzMTk3.txQ6k4q_UqI8j5U-2syfO1Xnr82-z5sONmf-LQTMViwg.adXUkhUJ5stVFIaWbtr6YQjzsGDDP-vLsuzdpgAnId4g.PNG.skmpro/image.png?type=w966)
+
+![](https://postfiles.pstatic.net/MjAyMDA3MjJfNTEg/MDAxNTk1NDIyNTIzMTk3.txQ6k4q_UqI8j5U-2syfO1Xnr82-z5sONmf-LQTMViwg.adXUkhUJ5stVFIaWbtr6YQjzsGDDP-vLsuzdpgAnId4g.PNG.skmpro/image.png?type=w966)
+
+![](https://postfiles.pstatic.net/MjAyMDA3MjJfNzgg/MDAxNTk1NDIyNTUyNzU3.ijhTCtXJvE1u7PoWQyqiSR_qV9VgRl83QqdIaF_kDWUg.q-uwpClEGLjq7xhpbB_22FgIXiTmGyjkL_I-oWYr0yYg.PNG.skmpro/image.png?type=w966)
+
+![](https://postfiles.pstatic.net/MjAyMDA3MjJfMjAg/MDAxNTk1NDIyNTc4MDQy.cMHnplLc0-bcmMS5MlUCURopTr_qyfy3i3xLNslDohYg.9EJ716nJ2X_hj2a4Aefk9DUvuHUdt0cnzVWNJPJ_xGgg.PNG.skmpro/image.png?type=w966)
+
+
+- DAY11 마무리
+프레임웍의 기능 중 하나인 오류 처리를 구현했습니다. 오류처리는 복잡하지 않아야 하고 처리되는 과정은 명확해야 합니다. 그리고 개발자에게 유용한 정보를 보여줘 빨리 오류를 수정할 수 있게 해야 합니다. 또한 사용자에 맞는 필요한 정보만 보여줘 불필요한 정보 유출도 방지해야 합니다.
