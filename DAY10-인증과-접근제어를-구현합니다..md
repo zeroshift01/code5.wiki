@@ -429,7 +429,7 @@ public class MasterController extends HttpServlet {
 
 [9]
 <br> 관리자화면 이동 가능 <%=is_mng00110 %>
-<%if(is_mng00110)) %>
+<%if(is_mng00110) { %>
 	<a href="/waf/mng00110">mng00110 서비스 이동</a>
 <%} %>
 
@@ -442,3 +442,17 @@ public class MasterController extends HttpServlet {
 
 - [8] MasterController.checkUrlAuth() 메소드를 사용 로그인 한 사용자가 관리자 기능을 사용할 수 있는지 확인합니다. 
 - [9] 콘트롤러에서 가져온 접근제어 정보를 활용합니다. 접근제어기능을 프레임웍에서 제공하지 않으면 발생하는 문제는 [9] 처럼 링크가 안보이게 하는 로직은 잘 구현하지만 실제 서비스를 사용할때 권한을 체크하는 로직은 누락될 수 있다는 겁니다. MasterController.checkUrlAuth() 메소드는 화면의 제어와 실제 서비스 접근제어를 동시에 해결하는 장점이 있습니다.
+
+실제 화면을 통해 동작 과정을 이해해 보겠습니다.
+
+![](https://postfiles.pstatic.net/MjAyMDA3MjJfOTIg/MDAxNTk1NDA2Nzc4NDkz.Iojp38idlNuPMCk_HeuMuJ3aJsZwYRwE3TwsEg2bOrQg.R9kzqKYZ_mLX7at7sbKzeZUTlweSQ9XWc1XqQ_tFlyMg.PNG.skmpro/image.png?type=w966)
+- 로그인을 합니다. idU0 는 U0 권한을 가지고 있는 사용자 입니다.
+
+![](https://postfiles.pstatic.net/MjAyMDA3MjJfNjkg/MDAxNTk1NDA2ODI2Nzg3.d_YpomxIQSCEfqUnsXimGwgenovGH96pcsROjXexuXEg.cfqe_vcnXjWiXVqKecsAncpFfXeKFZ6JInNXSbmK7cIg.PNG.skmpro/image.png?type=w966)
+- 로그인 후 화면입니다. com00320 (com00321 처리후 com00320 으로 이동) 서비스는 인증 정보만 필요합니다.
+
+![](https://postfiles.pstatic.net/MjAyMDA3MjJfNTYg/MDAxNTk1NDA2ODU3Mzcx.7kBkRuQPD7NtJ2wxaVfe8j_cCl0CYI_AIkyFBDWspqQg.ixBh79OrZiNtjhBo21-4GC24Sr2Gh2fyLrZXDq3RqZwg.PNG.skmpro/image.png?type=w966)
+- 인증과 접근제어가 필요한 화면입니다. 해당 화면은 A0 권한을 가진 사용자만 접근 가능합니다.
+
+![](https://postfiles.pstatic.net/MjAyMDA3MjJfMTA3/MDAxNTk1NDA2ODk0MDUw.BsEa8uNfEaf9JV51tK_ObykZyQkqVz_WVHfa_jIkYYYg.xHF_jz9M1ritR4bh_oEcwWpoW9iN0UrpaknNoU670_sg.PNG.skmpro/image.png?type=w966)
+- U0 권한을 가진 사용자가 mng00110 서비스를 호출했을때 발생하는 오류입니다. 정상적으로 접근제어가 이루어져 있습니다.
