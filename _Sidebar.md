@@ -1,1 +1,1 @@
-.
+https://blog.naver.com/zeroshift01
